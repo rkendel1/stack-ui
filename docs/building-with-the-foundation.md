@@ -44,6 +44,17 @@ conformance check in each product's build, not by convention.
    frame in the browser passes a snapshot of its rendered document (for example
    `document.documentElement.outerHTML` saved by its browser test).
 
+   From 0.11.0 an application also passes its own source and its exception register, and app mode checks
+   foundation use (local badges, tables, dialogs, tabs, navigation, themes, tokens and colours; contract
+   §10.1):
+
+   ```sh
+   npx stack-ui-conformance --product <id> --app --html <rendered snapshots> --css <own css> \
+     --source src --exceptions stack-exceptions.json
+   ```
+
+   Wiring steps are in `docs/release.md` ("Conformance every adopting product keeps").
+
 ## What stays the product's
 
 Domain screens, data visualizations, editors, logos, copy, routing, data access, authentication and
@@ -52,6 +63,7 @@ product needs it (contract §9).
 
 ## When the foundation lacks something
 
-Do not fork a shared component or override `--stack-*` tokens or `.stack-*` state styles; conformance
-rejects both. Build the piece as a product extension (`--<product>-*` tokens, `<product>-*` classes). If a
+Do not fork a shared component or override `--stack-*` tokens or `.stack-*` styles; conformance
+rejects both. A gap that must stay for now is an entry in the exception register, with its reason and what
+retires it, never a silent local copy. Build the piece as a product extension (`--<product>-*` tokens, `<product>-*` classes). If a
 second product needs it, propose it to `rkendel1/stack-ui` with both use cases.

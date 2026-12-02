@@ -1,6 +1,7 @@
 # The stack-ui API for the EVE control plane
 
-Status: **0.11.0 (prepared, not published)**. Base: 0.10.0, published on npm and checksum-identical to
+Status: **0.11.0 (prepared on branch `claude/eve-control-plane-foundation`, not published; implemented as
+described below)**. Base: 0.10.0, published on npm and checksum-identical to
 `releases/0.10.0/packages.SHA256SUMS`. This is the exact surface the Organizational EVE control plane
 (`rkendel1/org-agent`) may use. Anything not listed here is not shared: it is either a product extension
 (`eve-*` classes, `--eve-*` tokens, composed from the components below) or a proposal that has to go through
@@ -71,11 +72,11 @@ Imports: `@stack-ui/react` (React components and helpers), `@stack-ui/core/state
 
 | Need | API | Status |
 |---|---|---|
-| One state value | `StatusIndicator({ field, value, label?, detail? })` (mapped) or `({ tone, label })` (explicit). Six tones; text always rendered | 0.10.0 |
+| One state value | `StatusIndicator({ field, value, label?, detail? })` (mapped) or `({ tone, label })` (explicit; the 0.11.0 gate reports an explicit tone in source as `direct-tone`, so it needs a registered exception). Six tones; text always rendered | 0.10.0 |
 | EVE's state fields | `field` values in §6.1 (`orgeve.*`), resolved by `resolve(field, value)`; unmapped values render `unknown` with the raw word | **New in 0.11.0** |
 | Page states | `Loading({ what?, long? })`, `EmptyState({ variant?: 'empty' \| 'no-match', title?, body?, action?, headingLevel? })`, `ErrorPanel({ title?, message?, code?, requestId?, onRetry?, retryLabel?, actions? })`, `Unavailable({ status?: 'partial' \| 'unsupported', capability?, title?, reason?, headingLevel? })`, `Alert({ tone?: 'info' \| 'attention' \| 'critical', title?, actions?, children })` | 0.10.0 |
 | Stale or disconnected data | `FreshnessLabel({ freshness: 'live' \| 'cached' \| 'stale' \| 'unknown', asOf?, source? })` | 0.10.0 |
-| Request outcome (submitted … outcome_unknown) | `OUTCOMES`, `OUTCOME_LABELS` from `@stack-ui/core/states`; shown as `StatusIndicator` tone + label or `Alert` | 0.10.0 |
+| Request outcome (submitted … outcome_unknown) | `OUTCOMES`, `OUTCOME_LABELS` from `@stack-ui/core/states` for the words; shown in an `Alert` (`critical` for failed or rejected, `attention` for outcome_unknown, `info` otherwise) or as `Form`/`ConfirmAction` `busy` and `error`. A stored call outcome is `orgeve.invocation.status` | 0.10.0 |
 | Skeleton placeholders, transient toasts | Not provided (`Skeleton`, `Notification` deferred, D26: no second use). Use `Loading` and `Alert` | Product: existing components |
 
 ### 6.1 EVE field mappings (new in 0.11.0)
@@ -136,22 +137,26 @@ pages keep their axe run; nothing extra is needed from stack-ui.
 
 ## 10. Conformance gate (new in 0.11.0)
 
-`stack-ui-conformance --product eve --app --html <rendered snapshots> --css <eve css> --source <src dir> --exceptions <file>`
+```sh
+stack-ui-conformance --product eve --app --html <rendered snapshots> --css <eve css> --source src --exceptions <file>
+```
 
-| Rule id | Layer | Catches |
-|---|---|---|
-| `theme-script`, `theme-control`, `product-id`, `app-shell`, `main-landmark`, `family-link` | html | existing app-mode checks (0.10.0 behaviour, now with rule ids) |
-| `token-redefinition`, `restyled-semantics` | css | existing CSS checks |
-| `local-status-badge` | html, css, source | badge/pill/status classes instead of `StatusIndicator` |
-| `direct-tone` | source | `StatusIndicator` with an explicit `tone` instead of a mapped `field` |
-| `local-table`, `local-dialog`, `local-tabs`, `local-navigation`, `local-theme` | html, css, source | recreated shared primitives (table, dialog, tabs, sidebar/nav, theme switch or theme attribute) |
-| `tab-navigation` | html | a tablist outside `<main>` used as product navigation |
-| `local-token`, `palette-reference`, `literal-colour`, `restyled-component` | css, html | custom properties not `--eve-*`, palette tokens, hard-coded colours, restyled `.stack-*` component classes |
-| `browser-dialog` | source | `confirm(` / `prompt(` |
+| Rule id | Catches |
+|---|---|
+| `theme-script`, `theme-control`, `product-id`, `app-shell`, `main-landmark`, `family-link` | the 0.10.0 app-mode markers (messages unchanged) |
+| `token-redefinition`, `restyled-semantics` | the 0.10.0 CSS checks |
+| `restyled-component`, `local-token`, `palette-reference`, `literal-colour` | other `.stack-*` classes restyled; custom properties not `--eve-*`; `--stack-palette-*`; hard-coded colours (CSS and inline styles) |
+| `local-status-badge`, `direct-tone` | badge/pill/status classes or status-to-colour maps; `StatusIndicator` with `tone` or a status-to-tone map (E-2 until the product uses `orgeve.*` fields) |
+| `local-table`, `local-dialog`, `local-tabs`, `local-navigation`, `local-component` | recreated table, dialog, tabs, sidebar/nav, and button/alert/loader/empty/timeline |
+| `tab-navigation` | a tablist outside `<main>` (top-tab navigation, even with shared `Tabs`) |
+| `local-theme` | own theme attribute, control, storage key, selectors, or OS-only theme rules |
+| `browser-dialog` | `confirm(` / `prompt(` |
 
-Exceptions: a JSON file of `{ id, rule, path, reason, retiredBy }` (optional `finding`, `owner`). An unlisted
-violation fails; an exception that matches nothing fails; an entry without a reason or retirement condition fails.
-Details and CI wiring: `docs/release.md` "Conformance every adopting product keeps".
+Exceptions file: `{ "exceptions": [ { "id", "rule", "path", "reason", "retiredBy", "finding"?, "owner"? } ] }`, `path`
+a glob relative to where the gate runs. Unlisted violations fail; entries matching nothing fail; entries without a
+reason or retirement condition, with an unknown rule or a repeated id, fail. Full table: contract §10.1; CI steps:
+`docs/release.md`. org-agent's current `stack-exceptions.json` uses prose in `rule` and `path`; it needs rule ids and
+globs to be read by the gate, and `E-1`/`E-2` retire with 0.11.0.
 
 ## 11. What 0.11.0 does not add, and why
 

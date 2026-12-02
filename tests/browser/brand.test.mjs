@@ -230,7 +230,8 @@ test('the shell of a portfolio product links to Boundry and its siblings, never 
     assert.equal(out.accent, 'appboundry');
     assert.equal(out.family, 'https://boundry.company/');
     assert.ok(!out.others.includes('AppBoundry'));
-    assert.deepEqual(out.others, ['FeltDB', 'FeltKit', 'AuthBoundry', 'AppPort', 'About Boundry']);
+    // EVE (0.11.0, D41) is listed in every sibling's family navigation.
+    assert.deepEqual(out.others, ['FeltDB', 'FeltKit', 'AuthBoundry', 'AppPort', 'EVE', 'About Boundry']);
     assert.equal(out.none, null);
     assert.equal(out.compute, null, 'a product outside the portfolio is unchanged');
   } finally {

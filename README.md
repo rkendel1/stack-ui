@@ -1,7 +1,7 @@
 # stack-ui — the Boundry design foundation
 
 The shared design foundation for Boundry and its products: FeltDB, FeltKit,
-AppBoundry, AuthBoundry and AppPort, as well as Compute and AppWorks.
+AppBoundry, AuthBoundry, AppPort and EVE, as well as Compute and AppWorks.
 It owns presentation, interaction behaviour, the Boundry brand layer and the
 product identities ([docs/brand.md](docs/brand.md)). It owns no product state,
 authorization or execution. Package and class names keep the `stack` prefix
@@ -28,8 +28,18 @@ Application: `Alert`, `Checkbox`, `FieldGroup`, `ActivityTimeline`, `StatusIndic
 replace `confirm()` and `prompt()` on framework-free pages. The theme preference
 (`theme.js`) is the only value any package stores; `stack-ui-core-stateless.js`
 is the classic build without it. State mappings cover the Compute
-and FeltDB fields the first adopting screens render
-(`packages/core/src/states.js`). Not published to npm yet (scope: D9). Version 0.9.0.
+and FeltDB fields the first adopting screens render, and the AppPort, AuthBoundry, AppBoundry and
+Organizational EVE (`orgeve.*`) fields their screens show (`packages/core/src/states.js`).
+
+**Version.** 0.10.0 is published on npm (`@stack-ui/core`, `@stack-ui/react`, `@stack-ui/tokens`, `latest`),
+and its tarballs match `releases/0.10.0/packages.SHA256SUMS` file for file. This branch prepares **0.11.0**
+(not published): EVE in the portfolio, the `orgeve.*` mappings and the conformance gate
+([docs/release-readiness.md](docs/release-readiness.md#0110-minor)). The EVE control plane's API is
+[docs/eve-control-plane-api.md](docs/eve-control-plane-api.md).
+
+**Conformance.** `stack-ui-conformance` (in `@stack-ui/core` and the static release) checks a product's
+rendered pages, CSS and, from 0.11.0, its source, with an explicit exception register
+([docs/release.md](docs/release.md), contract §10).
 
 ### Using it
 
@@ -55,7 +65,7 @@ parent.appendChild(el);
 
 ```sh
 pnpm install
-pnpm test            # build, boundary check, type check, unit tests, browser tests (Chromium + axe)
+pnpm test            # build, boundary check, types, unit, conformance gate, browser tests (Chromium + axe)
 node scripts/package-static.mjs   # release/stack-ui-static-<version>{/,.tar.gz} with SHA256SUMS
 ```
 
@@ -74,6 +84,7 @@ Browser tests use `playwright-core`; install Chromium with
 | [docs/release.md](docs/release.md) | Versioning, release steps, consumption, conformance checklist |
 | [docs/building-with-the-foundation.md](docs/building-with-the-foundation.md) | The rule for every new Boundry site or product UI, and the conformance check builds run |
 | [docs/audit.md](docs/audit.md) | What exists today in each product, with repository evidence |
+| [docs/eve-control-plane-api.md](docs/eve-control-plane-api.md) | The exact stack-ui API the EVE control plane uses: existing, new in 0.11.0, or a product extension |
 | [docs/design-system-contract.md](docs/design-system-contract.md) | Tokens, components, interaction patterns, accessibility, state and evidence semantics, versioning |
 | [docs/product-shell.md](docs/product-shell.md) | Shared shell as a UI composition contract |
 | [docs/charts.md](docs/charts.md) | Charts: architecture, data contract, accessibility, verification, size, unsupported features |

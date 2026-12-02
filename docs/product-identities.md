@@ -67,3 +67,23 @@ Accents and ids are in `docs/brand.md` §3.2. Surfaces and their current adoptio
 - boundry.company is the corporate destination, not a product. It leads with the mark and the thesis
   ("Boundry builds infrastructure for applications and agents"), presents the portfolio as one architecture,
   and links to every product's own site.
+
+## EVE — the organization's agent and its control plane (`eve`, the Boundry company accent)
+
+Organizational EVE (`rkendel1/org-agent`), added in 0.11.0 (D41). Id, name and accent are the owner's
+decision; the mark `EV` and the category "Organizational agent" are proposals awaiting confirmation.
+
+- **Optimize for:** what EVE may do and for whom (applications, capabilities, policies, approvals), what it
+  did and with what outcome (runs, calls, decisions, evidence), what it knows (knowledge and memory), and
+  what it costs (providers, usage, budget).
+- **Shared vocabulary:** the `Shell` with grouped navigation (organization switcher in `context`, account in
+  `account`); `DataTable` + `FilterBar` + `Pagination` for every list; `PageHeader` + `Breadcrumbs` + `Tabs`
+  + `MetadataList` + `ResourceIdentity` for details; `StatusIndicator` with the `orgeve.*` mappings;
+  `EvidenceSummary` for what an application reported (a record, not a verification) and `ActivityTimeline`
+  for history; `ConfirmAction` for every revoke, rotate, withdraw, forget and delete; charts for usage. The
+  exact API is `docs/eve-control-plane-api.md`.
+- **Product-owned:** the work-sequence lanes, memory and knowledge cards, the role matrix, the input form
+  built from a capability's schema, and a searchable picker, all as `eve-*` extensions composing shared
+  components.
+- **Voice:** truthful about outcomes. Say *the application reported success*, *outcome unknown*, *nothing
+  changed*; never "done" for a call whose result is unknown.

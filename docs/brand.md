@@ -65,10 +65,12 @@ product accents never take over actions.
 | AppBoundry | `appboundry` | `#6a3fd0` | `#b49cf5` |
 | AuthBoundry | `authboundry` | `#8a4b36` | `#e09a80` |
 | AppPort | `appport` | `#2f6584` | `#7fb3d1` |
+| EVE | `eve` | `#0a5ce8` (company accent) | `#8ab4ff` (company accent) |
 
 FeltDB (green), FeltKit (teal) and AppBoundry (violet) take their accent from their own logo and website
 (D30). AuthBoundry and AppPort have no accent of their own yet, so they keep the values first
-published on boundry.company. All values live here. boundry.company reads them from the vendored release.
+published on boundry.company. EVE (0.11.0, D41) uses the Boundry company accent by the owner's decision:
+`brand.json` marks it `"$accent": "company"` and the token build fails if its values drift. All values live here. boundry.company reads them from the vendored release.
 
 - Set `data-stack-product="<id>"` on `<html>` (a whole site or app) or on any element. Inside it,
   `--stack-product-accent` and `--stack-product-accent-fg` take the product's values for the current theme.
@@ -103,6 +105,9 @@ file's origin and checksum.
 | AppBoundry | `appboundry-logo.png` | `appboundry-logo-dark.png` | `appboundry-mark.png`, `appboundry-mark-dark.png` (derived) |
 | AuthBoundry | `authboundry-logo.png` (derived, typeset name) | `authboundry-logo-dark.png` (derived, typeset name) | `authboundry-mark.png`, `authboundry-mark-dark.png` (derived: navy recoloured) |
 | AppPort | `appport-logo.png` (derived, typeset name) | `appport-logo-dark.png` (derived, typeset name) | `appport-mark.png` (any) |
+
+EVE has no logo artwork yet: its Shell and footer show the text mark (`EV`, a proposal awaiting the owner),
+and nothing is held in `assets/brand/products/eve/` until artwork is supplied.
 
 `node scripts/derive-product-logos.mjs` produces every derived file from the originals, and re-running it
 reproduces them exactly. AuthBoundry and AppPort have no wordmark artwork, so their full logos set the name
