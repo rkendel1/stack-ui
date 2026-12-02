@@ -1,0 +1,18 @@
+/* EVE's own extension CSS: --eve-* tokens and eve-* classes only, built on --stack-* tokens. */
+:root {
+  --eve-lane-gap: var(--stack-space-4);
+  --eve-lane-rule: var(--stack-color-border-subtle);
+}
+.eve-lanes {
+  display: grid;
+  gap: var(--eve-lane-gap);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+.eve-lane {
+  border-top: var(--stack-border-width-thin) solid var(--eve-lane-rule);
+  padding-block: var(--stack-space-3);
+  color: var(--stack-color-text-default);
+}
+.eve-organization {
+  font-weight: var(--stack-font-weight-semibold);
+}

@@ -23,6 +23,9 @@ jobs:
       - run: pnpm check:boundary
       - run: pnpm check:types
       - run: pnpm test:unit
+      # The conformance gate (docs/release.md): a conforming EVE page passes, every kind of
+      # drift fails for its own rule, and exceptions are only accepted while they still apply.
+      - run: pnpm test:conformance
       - name: Install Chromium
         run: pnpm exec playwright-core install --with-deps chromium
       - run: pnpm test:browser

@@ -77,3 +77,31 @@ test('brand ids are the product ids the shared portfolio lists', async () => {
   const { PORTFOLIO } = await import('../../packages/core/src/brand.js');
   assert.deepEqual(PORTFOLIO.products.map((p) => p.id).sort(), [...products].sort());
 });
+
+test('EVE uses the Boundry company accent, not a colour of its own (owner, 2026-12-02)', () => {
+  for (const theme of ['light', 'dark']) {
+    assert.equal(brand.products.eve[theme], brand.company[theme]['brand-accent'], theme);
+  }
+  assert.equal(brand.products.eve.$accent, 'company');
+  // Every other product keeps its own accent: none equals the company accent or another product's.
+  const others = products.filter((id) => id !== 'eve');
+  for (const theme of ['light', 'dark']) {
+    const values = others.map((id) => brand.products[id][theme].toLowerCase());
+    assert.equal(new Set(values).size, values.length, `${theme}: accents are distinct`);
+    assert.ok(!values.includes(brand.company[theme]['brand-accent'].toLowerCase()), `${theme}: only EVE uses the company accent`);
+  }
+});
+
+test('the token build refuses an EVE accent that drifts from the company accent', async () => {
+  const { cpSync, mkdtempSync, writeFileSync, mkdirSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { execFileSync } = await import('node:child_process');
+  const copy = mkdtempSync(join(tmpdir(), 'brand-drift-'));
+  for (const dir of ['scripts', 'src']) cpSync(new URL(`../../packages/tokens/${dir}`, import.meta.url).pathname, join(copy, dir), { recursive: true });
+  mkdirSync(join(copy, 'css'));
+  const drifted = structuredClone(brand);
+  drifted.products.eve.light = '#0b7f6e';
+  writeFileSync(join(copy, 'src/brand.json'), JSON.stringify(drifted));
+  assert.throws(() => execFileSync('node', [join(copy, 'scripts/build.mjs')], { stdio: 'pipe' }), /eve declares the company accent/);
+});

@@ -189,6 +189,58 @@ const CONDITION = {
   'appboundry.health.ready': { true: [P, 'Ready'], false: [C, 'Not ready'] },
   // appboundry: apps/cloud-portal/src/read-model.ts `PortalHealthCheck.status`
   'appboundry.health.check': { available: P, degraded: A, unavailable: C },
+  // ---- Organizational EVE (rkendel1/org-agent, product id `eve`; 0.11.0, D41) ----
+  // org-agent: feltkit/app.ts invocations `status`. `conflict` is the application refusing a
+  // conditional write because the record changed: nothing was changed, so it needs a person
+  // (attention), never a failure. `unknown` (no answer before the deadline) stays unknown;
+  // `dispatched` is in progress only within its deadline (org-agent reports `unknown` after it).
+  'orgeve.invocation.status': {
+    succeeded: [P, 'Succeeded'], dispatched: [G, 'Awaiting result'], conflict: [A, 'Conflict: nothing changed'],
+    failed: [C, 'Failed'], refused: [C, 'Refused'], unknown: [U, 'Outcome unknown'],
+  },
+  // org-agent: feltkit/app.ts approvals `status` (BL-5, feltkit/_approvals.ts). Only `approved`
+  // authorizes its call. `used` is spent, not "succeeded" (approved is not executed);
+  // withdrawn and expired are ends by intent or by time; `invalidated` (the approver may no
+  // longer approve it) needs a new request by a person.
+  'orgeve.approval.status': {
+    approved: [P, 'Approved'], pending: [G, 'Pending approval'], invalidated: [A, 'No longer valid'],
+    denied: [C, 'Denied'], used: [N, 'Used'], withdrawn: [N, 'Withdrawn'], expired: [N, 'Expired'],
+  },
+  // org-agent: feltkit/_knowledge.ts `LIFECYCLE` (organizational knowledge, derived by
+  // lifecycleOf). Ended items are history, not faults.
+  'orgeve.knowledge.lifecycle': {
+    accepted: [P, 'Accepted'], proposed: [G, 'Proposed'], disputed: [A, 'Disputed'],
+    superseded: N, rejected: N, withdrawn: N, retracted: N, archived: N, expired: N,
+  },
+  // org-agent: feltkit/_memory.ts `STATUSES` (personal memory).
+  'orgeve.memory.status': {
+    active: [P, 'Active'], proposed: [G, 'Proposed'], disputed: [A, 'Disputed'], superseded: N, expired: N, archived: N,
+  },
+  // org-agent: feltkit/app.ts connections `status`. Revoking is an operator's deliberate end state.
+  'orgeve.connection.status': { active: P, pending: G, revoked: N },
+  // org-agent: feltkit/app.ts capabilityGrants `status`.
+  'orgeve.grant.status': { authorized: P, revoked: N },
+  // org-agent: feltkit/apps.ts `capabilityView` state. `available` is offered and not
+  // authorized (by intent); `expired` (the grant ran out) and `unavailable` (the application no
+  // longer offers it, or it is unsupported) leave a person something to do.
+  'orgeve.capability.state': { authorized: P, available: N, revoked: N, expired: A, unavailable: A },
+  // org-agent: feltkit/app.ts runs `status`; `waiting` is set while an approval interaction is
+  // open (feltkit/runs.ts).
+  'orgeve.run.status': {
+    completed: P, queued: G, running: G, waiting: [A, 'Waiting for approval'], failed: C, cancelled: N,
+  },
+  // org-agent: feltkit/app.ts decisions `outcome`, shown as recorded history (Activity, run
+  // detail). The refusal that answered a request is the invocation's `refused` (critical);
+  // the recorded deny is neutral, as AuthBoundry's recorded decisions are.
+  'orgeve.decision.outcome': {
+    allow: [P, 'Allowed'], approval_required: [A, 'Approval required'], deny: [N, 'Denied'], unsupported: [N, 'Not supported'],
+  },
+  // org-agent: feltkit/app.ts provider account `Health.state` (api/models.ts healthOf).
+  // `unavailable` is "could not reach the provider": undetermined, like Compute's unreachable.
+  'orgeve.provider.health': {
+    ok: [P, 'Working'], rate_limited: [A, 'Rate limited'], auth_failed: [C, 'Key refused'], quota: [C, 'No credit'],
+    rejected: [C, 'Rejected'], unverified: [U, 'Not verified'], unavailable: [U, 'Unreachable'],
+  },
 };
 
 /// Verification-axis mappings: field value → verification state.

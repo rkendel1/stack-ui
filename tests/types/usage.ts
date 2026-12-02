@@ -108,3 +108,10 @@ export const agentStatus = AgentStatus({ phase: 'pausing', inFlight: { generatio
 export const agentControls = AgentControls({ phase: 'running', busy: 'pause', onSignal: () => {}, onPause: () => {}, onResume: () => {}, onInterrupt: () => {}, onStop: () => {} });
 export const agentComposer = AgentUpdateComposer({ value: '', signaled: true, onChange: (v: string) => void v, onSubmit: () => {} });
 export const agentUpdates = AgentUpdateList({ items: [{ instructionId: 'i', state: 'received', text: 'x', from: 'user:ada' }], onWithdraw: (u) => void u.instructionId });
+
+// EVE (0.11.0): a portfolio id, and its mapped fields through StatusIndicator.
+import { type PortfolioId, portfolioProduct } from '@stack-ui/react';
+export const eveId: PortfolioId = 'eve';
+export const eveEntry = portfolioProduct(eveId);
+export const eveShell = Shell({ product: { id: 'eve', name: 'EVE', homeHref: '/' }, navigation: [], theme: { preference: 'system' } });
+export const eveCall = StatusIndicator({ field: 'orgeve.invocation.status', value: 'conflict' });

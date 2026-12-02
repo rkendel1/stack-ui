@@ -13,7 +13,13 @@ for (const id of productIds) {
   if (!/^[a-z][a-z0-9-]*$/.test(id)) throw new Error(`brand.json: bad product id ${id}`);
   for (const theme of ['light', 'dark']) {
     if (!/^#[0-9a-f]{6}$/i.test(brand.products[id][theme] || '')) throw new Error(`brand.json: ${id} needs a ${theme} hex accent`);
+    // A product that uses the company accent ("$accent": "company", EVE) repeats its values so
+    // brand.json stays plain data for its readers; the build refuses any drift from the company accent.
+    if (brand.products[id].$accent === 'company' && brand.products[id][theme].toLowerCase() !== brand.company[theme]['brand-accent'].toLowerCase()) {
+      throw new Error(`brand.json: ${id} declares the company accent but its ${theme} value ${brand.products[id][theme]} is not ${brand.company[theme]['brand-accent']}`);
+    }
   }
+  if (brand.products[id].$accent !== undefined && brand.products[id].$accent !== 'company') throw new Error(`brand.json: ${id} $accent may only be "company"`);
 }
 for (const theme of ['light', 'dark']) {
   const keys = Object.keys(brand.company[theme]).sort().join();
