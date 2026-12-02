@@ -100,6 +100,19 @@ const SOURCE = {
   // appboundry: apps/cloud-portal/src/read-model.ts health
   'appboundry.health.ready': ['true', 'false'],
   'appboundry.health.check': ['available', 'degraded', 'unavailable'],
+  // org-agent (main at 6fad81f): feltkit/app.ts invocations, approvals, connections, grants, runs,
+  // decisions and provider Health; feltkit/apps.ts capabilityView; feltkit/_knowledge.ts LIFECYCLE;
+  // feltkit/_memory.ts STATUSES.
+  'orgeve.invocation.status': ['refused', 'dispatched', 'succeeded', 'failed', 'unknown', 'conflict'],
+  'orgeve.approval.status': ['pending', 'approved', 'denied', 'used', 'withdrawn', 'expired', 'invalidated'],
+  'orgeve.knowledge.lifecycle': ['proposed', 'accepted', 'disputed', 'superseded', 'rejected', 'withdrawn', 'retracted', 'archived', 'expired'],
+  'orgeve.memory.status': ['proposed', 'active', 'disputed', 'superseded', 'expired', 'archived'],
+  'orgeve.connection.status': ['pending', 'active', 'revoked'],
+  'orgeve.grant.status': ['authorized', 'revoked'],
+  'orgeve.capability.state': ['available', 'authorized', 'unavailable', 'revoked', 'expired'],
+  'orgeve.run.status': ['queued', 'running', 'waiting', 'completed', 'failed', 'cancelled'],
+  'orgeve.decision.outcome': ['allow', 'deny', 'approval_required', 'unsupported'],
+  'orgeve.provider.health': ['unverified', 'ok', 'auth_failed', 'quota', 'rate_limited', 'unavailable', 'rejected'],
 };
 
 for (const [field, values] of Object.entries(SOURCE)) {
@@ -282,4 +295,39 @@ test('app states: deployment and Studio attachment map what the products emit, a
     assert.equal(result.mapped, false);
     assert.equal(result.label, String(value));
   }
+});
+
+test('EVE: conflict is not failure, unknown is never positive, and nothing is positive by default', () => {
+  const tone = (field, value) => resolve(field, value).tone;
+  assert.equal(tone('orgeve.invocation.status', 'conflict'), 'attention');
+  assert.notEqual(tone('orgeve.invocation.status', 'conflict'), tone('orgeve.invocation.status', 'failed'));
+  assert.equal(tone('orgeve.invocation.status', 'unknown'), 'unknown');
+  assert.equal(tone('orgeve.invocation.status', 'failed'), 'critical');
+  assert.equal(tone('orgeve.invocation.status', 'refused'), 'critical');
+  assert.equal(tone('orgeve.invocation.status', 'dispatched'), 'progress');
+  assert.equal(tone('orgeve.provider.health', 'unverified'), 'unknown');
+  // Approved is not executed: a used approval is spent, not a success.
+  assert.equal(tone('orgeve.approval.status', 'approved'), 'positive');
+  assert.equal(tone('orgeve.approval.status', 'used'), 'neutral');
+  assert.equal(tone('orgeve.approval.status', 'pending'), 'progress');
+  for (const value of ['withdrawn', 'expired']) assert.equal(tone('orgeve.approval.status', value), 'neutral', value);
+  assert.equal(tone('orgeve.approval.status', 'invalidated'), 'attention');
+  // A live refusal is critical; the recorded decision behind it is history.
+  assert.equal(tone('orgeve.decision.outcome', 'deny'), 'neutral');
+  // Values EVE does not emit, and a missing value, are unknown with the raw word.
+  for (const field of fields().condition.filter((f) => f.startsWith('orgeve.'))) {
+    for (const stray of ['replayed', 'verified', '', 'undefined']) {
+      const result = resolve(field, stray);
+      assert.equal(result.tone, 'unknown', `${field}.${stray}`);
+      assert.equal(result.mapped, false);
+    }
+  }
+  // The only positive values are the ones the product reports as working.
+  const positives = fields().condition.filter((f) => f.startsWith('orgeve.'))
+    .flatMap((f) => valuesOf(f).filter((v) => resolve(f, v).tone === 'positive').map((v) => `${f}=${v}`));
+  assert.deepEqual(positives.sort(), [
+    'orgeve.approval.status=approved', 'orgeve.capability.state=authorized', 'orgeve.connection.status=active',
+    'orgeve.decision.outcome=allow', 'orgeve.grant.status=authorized', 'orgeve.invocation.status=succeeded',
+    'orgeve.knowledge.lifecycle=accepted', 'orgeve.memory.status=active', 'orgeve.provider.health=ok', 'orgeve.run.status=completed',
+  ]);
 });

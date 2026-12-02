@@ -428,6 +428,22 @@
         "contains": "app: true"
       },
       "productIn": "studio/src/foundation.ts"
+    },
+    {
+      "id": "eve-control-plane",
+      "repo": "org-agent",
+      "surface": "Organizational EVE control plane (React console)",
+      "status": "not-adopted",
+      "product": "eve",
+      "integration": "none",
+      "vendor": null,
+      "version": null,
+      "conformance": null,
+      "themes": "own theme (data-theme, key app:theme)",
+      "accessibility": "",
+      "responsive": "",
+      "baseline": "top-tab navigation, local badges, tables, window.confirm/prompt and tokens (org-agent docs/control-plane/STACK-UI-AND-BOUNDARY-CONSISTENCY.md)",
+      "remaining": "adopt @stack-ui/* 0.11.0 (CP-31); conformance --product eve --app with --source and --exceptions in CI (CP-37)"
     }
   ]
 }

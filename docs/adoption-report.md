@@ -52,13 +52,18 @@ node scripts/check-registry.mjs --root <directory with the product checkouts> --
 | AppBoundry artifact portal (/portal in AppBoundry.wasm, in @appport/appboundry) | `appboundry` | **adopted** | 0.7.0 | static | 9c28162 | wired | system, light, dark (stored) | axe clean on 12 routes and sign-in, light and dark | no overflow at 320px | none known (every action shows its outcome; versioned writes commit) | merge rkendel1/appboundry#59; publish @appport/appboundry 1.7.1 |
 | AppBoundry host console (/appboundry, in npm appport) | `appboundry` | **adopted** | 0.7.0 | static | 9c28162 | wired | system, light, dark (stored) | axe clean light and dark, 1280 and 320px | no overflow at 320px | — | merge rkendel1/appboundry#59 |
 | AppPort developer studios (renderStudio, contract studios; in npm appport) | `appboundry` | **adopted** | 0.7.0 | static | 9c28162 | wired | system, light, dark (stored) | axe clean light and dark, 1280 and 320px; checked against a real bridged FastAPI app | no overflow at 320px | none known | merge rkendel1/appboundry#59; publish appport |
+| Organizational EVE control plane (React console) | `org-agent` | **not-adopted** | — | none | 6fad81f | none | own theme (data-theme, key app:theme) | — | — | top-tab navigation, local badges, tables, window.confirm/prompt and tokens (org-agent docs/control-plane/STACK-UI-AND-BOUNDARY-CONSISTENCY.md) | adopt @stack-ui/* 0.11.0 (CP-31); conformance --product eve --app with --source and --exceptions in CI (CP-37) |
 <!-- registry:end -->
 
 ## Per-repository notes (2026-11-02)
 
-**npm.** The packages are not on the public npm registry (`registry.npmjs.org/@stack-ui/core` answers
-"Not found" on 2026-11-02), and stack-ui has no tags or GitHub releases. Products therefore still vendor
-checksummed releases. Replacing those with npm dependencies waits for a publish that can be installed.
+**npm (updated 2026-12-02).** `@stack-ui/core`, `@stack-ui/react` and `@stack-ui/tokens` are on the public
+npm registry: versions `0.0.0-stage`, `0.8.1`, `0.9.0` and `0.10.0`, `latest` = `0.10.0`. Every file of the
+three 0.10.0 tarballs matches `releases/0.10.0/packages.SHA256SUMS` (`npm pack` and `sha256sum`, 2026-12-02).
+A product may depend on the exact published version and verify its installed files against that manifest,
+or keep vendoring; both identify the same files. (On 2026-11-02 the registry answered "Not found".) The
+FeltKit 0.5.6 dashboard builds with the npm 0.10.0 packages (reported by org-agent's audit; its registry row
+still records the vendored 0.7.0 checked earlier).
 
 **Merged:**
 

@@ -19,6 +19,12 @@ export const PORTFOLIO = Object.freeze({
     { id: 'appboundry', name: 'AppBoundry', mark: 'AB', category: 'Application boundaries', href: 'https://appboundry.com' },
     { id: 'authboundry', name: 'AuthBoundry', mark: 'AU', category: 'Authority and delegation', href: 'https://authboundry.com' },
     { id: 'appport', name: 'AppPort', mark: 'AP', category: 'Application capabilities', href: 'https://boundry.company/ecosystem/#appport' },
+    // Organizational EVE (rkendel1/org-agent), 0.11.0. No public site: like AppPort, its
+    // entry on boundry.company. Its accent is the company accent (brand.json). Owner decided
+    // id, name and accent; mark and category are proposals awaiting confirmation, and the
+    // #eve anchor does not exist on boundry.company/ecosystem/ yet (checked 2026-12-02):
+    // rkendel1/boundry content/products.json needs an EVE entry.
+    { id: 'eve', name: 'EVE', mark: 'EV', category: 'Organizational agent', href: 'https://boundry.company/ecosystem/#eve' },
   ].map((product) => Object.freeze(product))),
 });
 

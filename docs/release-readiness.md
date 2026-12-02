@@ -1,7 +1,8 @@
-# Release readiness — 0.6.1
+# Release readiness — 0.6.1 to 0.11.0
 
-Status: **ready to tag, not published.** Nothing has been tagged or published to npm. Both need the owner's
-explicit authorization.
+Status (2026-12-02): **0.10.0 is published on npm** (`latest`; tarballs identical to
+`releases/0.10.0/packages.SHA256SUMS`). **0.11.0 is prepared on a branch, not tagged and not published**: both
+need the owner after merge. The 0.6.1 notes below are kept as they were written.
 
 ## What was checked (2026-11-01)
 
@@ -48,7 +49,63 @@ Component APIs, tokens and DOM structure are unchanged from 0.6.0.
 - **New mappings** `appboundry.deployment.status`, `appboundry.deployment.step`,
   `authboundry.studio.attached` and `authboundry.studio.protection` (D35).
 
+## 0.11.0 (minor)
+
+Prepared 2026-12-02 for the Organizational EVE control plane (org-agent CP-31, CP-32, CP-36, CP-37).
+
+**New**
+- **EVE in the portfolio (D41).** `PORTFOLIO` gains `{ id: 'eve', name: 'EVE', mark: 'EV', category:
+  'Organizational agent', href: 'https://boundry.company/ecosystem/#eve' }`; `PortfolioId` includes `'eve'`;
+  `brand.json` `products.eve` equals the company accent (`#0a5ce8` / `#8ab4ff`, `"$accent": "company"`,
+  enforced by the token build). No new colour; no other product's accent changes.
+  - **Portfolio-wide effect:** every Boundry product that upgrades lists EVE in its Shell's "Other Boundry
+    products" and in its `SiteFooter` family list; site-mode conformance then expects that footer link.
+  - **Owner actions:** confirm the proposed `mark` and `category`; add an EVE entry to `rkendel1/boundry`
+    `content/products.json` (on 2026-12-02 `boundry.company/ecosystem/` had no `#eve` entry, so the href's
+    anchor is dangling until then); supply logo artwork if EVE gets one (none is held).
+- **EVE field mappings (D41):** `orgeve.invocation.status`, `orgeve.approval.status`,
+  `orgeve.knowledge.lifecycle`, `orgeve.memory.status`, `orgeve.connection.status`, `orgeve.grant.status`,
+  `orgeve.capability.state`, `orgeve.run.status`, `orgeve.decision.outcome`, `orgeve.provider.health`
+  (contract §6.3), each tested to map exactly its source enum.
+- **Conformance gate (D42, contract §10.1).** Rule ids on every check; app mode checks foundation use on
+  rendered pages and product CSS; `--source` checks the product's own source; `--exceptions` reads a register
+  in which unlisted violations, stale entries and entries without a reason or retirement condition fail. The
+  JavaScript API adds `conformanceReport()` and `RULES` next to `checkConformance()`.
+- **stack-ui's own CI** runs `pnpm test:conformance` (an EVE fixture rendered on the server, 23 mutations,
+  each failing for its own rule and passing only when registered) and a browser test that snapshots the
+  fixture rendered by React in Chromium.
+
+**Changed behaviour**
+- `conformance.mjs --app` reports violations it did not report in 0.10.0 (D42). `checkConformance()` still
+  returns strings, and every 0.10.0 message is unchanged; the command line appends ` [rule]` to them.
+- Nothing else: no component, class, DOM structure, token or existing tone mapping changed.
+
+**Migration**
+- An application upgrading to 0.11.0 runs the gate with `--source` and `--exceptions` and fixes or registers
+  what it reports (`docs/release.md`). Vendored copies of stack-ui stay out of `--source`.
+- org-agent: retire `E-1` (EVE is in the portfolio) and `E-2` (use `field="orgeve.…"`), and move its
+  exception register to the format above (`rule` must be a rule id, `path` a glob).
+
+**Prepared artefacts (2026-12-02, Node 22.23.5, pnpm 10.28.0).** `releases/0.11.0/packages.SHA256SUMS` and
+`static.SHA256SUMS` recorded by `scripts/release-manifest.mjs`; `check-release-manifest.mjs` passes. `pnpm pack`
+of each package is reproducible and its contents equal the packages manifest file for file:
+
+| Tarball | SHA-256 |
+|---|---|
+| `stack-ui-core-0.11.0.tgz` | `185f3c0c072d8e79c3dfb33889cda12bf03f6b072c8f916be23505c41f83aa41` |
+| `stack-ui-react-0.11.0.tgz` | `3b88c7fbba483972c7c70d6382769652c5dad603340db7508093f5a1f96e767a` |
+| `stack-ui-tokens-0.11.0.tgz` | `bbf2eaade281625697bb84c8ea0ca381a70e7426f355b1f364244081b2c60193` |
+
+To release after merge (owner): tag `v0.11.0`; the release workflow re-verifies and attaches the tarballs;
+npm publishing stays the opt-in job.
+
+**Not in 0.11.0:** `ActionMenu` (D43), `Drawer`, `Notification`, `Skeleton`, `List`, `StepList` (D26); a
+searchable picker, a budget meter and a schema-driven input form (one product each). Nothing was published.
+
 ## Decisions needed before npm publishing
+
+*(Written for 0.6.1. Since then the packages were published under `@stack-ui` from 0.8.1, with the MIT
+license; D9's rename question remains open.)*
 
 1. **Scope (D9).** Neither `@stack-ui` nor `@boundry` exists on the npm registry
    (`registry.npmjs.org/-/org/stack-ui/package` answers "Scope not found"). Availability can only be

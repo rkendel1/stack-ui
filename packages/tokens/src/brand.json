@@ -15,7 +15,7 @@
     }
   },
   "products": {
-    "$source": "FeltDB, FeltKit and AppBoundry accents come from each product's own logo and website (docs/decisions.md D30); AuthBoundry and AppPort have no accent of their own yet and keep the values first published on boundry.company. rkendel1/boundry reads these values from the vendored release.",
+    "$source": "FeltDB, FeltKit and AppBoundry accents come from each product's own logo and website (docs/decisions.md D30); AuthBoundry and AppPort have no accent of their own yet and keep the values first published on boundry.company. EVE has no accent of its own by the owner's decision (2026-12-02): \"$accent\": \"company\" declares that its values are the company brand-accent, and the token build fails if they differ. rkendel1/boundry reads these values from the vendored release.",
     "feltdb": {
       "light": "#18754a",
       "dark": "#42e58d"
@@ -35,6 +35,11 @@
     "feltkit": {
       "light": "#0b7f6e",
       "dark": "#3fd8c4"
+    },
+    "eve": {
+      "$accent": "company",
+      "light": "#0a5ce8",
+      "dark": "#8ab4ff"
     }
   },
   "onAccent": {

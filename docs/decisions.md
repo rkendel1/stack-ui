@@ -427,7 +427,7 @@ Status of each entry: **Decided** (recommended, PR1 asks for approval),
 - **0.8.1 (patch):** license only; no code, token, class or DOM change.
 
 
-### D39 — Agent control primitives are foundation components — Decided (owner, 2026-11-19; unreleased)
+### D39 — Agent control primitives are foundation components — Decided (owner, 2026-11-19; released in 0.10.0)
 - **Decision:** `AgentStatus`, `AgentControls`, `AgentUpdateComposer` and `AgentUpdateList`, with the field
   mappings `appport.agent.phase` and `appport.agent.instruction.state`, are foundation components. They render
   AppPort's `appport.agent-control/1` (`appport:spec/agent-control-1.md`): a task's phase, work in flight,
@@ -456,7 +456,7 @@ Status of each entry: **Decided** (recommended, PR1 asks for approval),
 - **Minor release (0.10.0) when published:** four new components and two mappings; no existing class, DOM
   structure or tone mapping changes. Products pinned to 0.9.0 (FeltKit Studio) adopt them on upgrade.
 
-### D40 — Shell sidebar rows can carry detail, a count and an action; the sidebar collapses — Decided (owner, 2026-11-19; unreleased)
+### D40 — Shell sidebar rows can carry detail, a count and an action; the sidebar collapses — Decided (owner, 2026-11-19; released in 0.10.0)
 - **Problem seen in a product:** sidebar rows built by the product (a name, a second line, a count or a Track
   button) drew past the sidebar's edge over the page, because the Shell only offered a label and nothing kept
   richer rows inside its 220px column.
@@ -469,3 +469,61 @@ Status of each entry: **Decided** (recommended, PR1 asks for approval),
   the page the whole width; `sidebarCollapsed` is the product's state (it may remember it; the foundation keeps no
   storage), as with the narrow menu (D37). Below 768px the strip or menu applies and the button is not shown.
 - **Minor (0.10.0, with D39).**
+
+### D41 — EVE is a portfolio product with the company accent, and its states are foundation mappings — Decided (owner, 2026-12-02; 0.11.0)
+- **Decision (owner):** Organizational EVE (`rkendel1/org-agent`) joins the portfolio as id `eve`, name `EVE`,
+  with the Boundry company accent (`--stack-brand-accent`: `#0a5ce8` light, `#8ab4ff` dark) as its product
+  accent. No new colour, no EVE-only design system, no change to any other product's accent.
+- **Implementation:** `brand.json` `products.eve` repeats the company values with `"$accent": "company"`;
+  the token build fails if they differ, and a unit test checks that EVE alone uses the company accent. The
+  entry stays plain hex so `rkendel1/boundry` and other readers of `brand.json` need no change.
+- **Proposals awaiting the owner** (not decided by the owner): `mark: 'EV'`, `category: 'Organizational
+  agent'`, and `href: 'https://boundry.company/ecosystem/#eve'` (AppPort's precedent for a product with no
+  site, D25). On 2026-12-02 `boundry.company/ecosystem/` had no `#eve` entry, so the link lands on the
+  ecosystem page without an anchor until an EVE entry is added to `rkendel1/boundry`
+  `content/products.json`. No logo artwork exists; the Shell shows the text mark.
+- **Portfolio-wide effect:** every product that upgrades to 0.11.0 lists EVE under "Other Boundry products"
+  in its Shell and in the `SiteFooter` family list, and site-mode conformance then expects a footer link
+  to EVE's href (which `SiteFooter` renders).
+- **Mappings:** ten condition fields, each mapping exactly the values org-agent's enum declares
+  (`orgeve.invocation.status`, `orgeve.approval.status`, `orgeve.knowledge.lifecycle`,
+  `orgeve.memory.status`, `orgeve.connection.status`, `orgeve.grant.status`, `orgeve.capability.state`,
+  `orgeve.run.status`, `orgeve.decision.outcome`, `orgeve.provider.health`; contract §6.3). `conflict` is
+  `attention` (nothing changed), never `critical`; `unknown` is `unknown`; `used` approvals are `neutral`
+  (approved is not executed); a recorded `deny` is `neutral` while the refusal that answered a call is the
+  invocation's `refused` (`critical`). The field prefix `orgeve` follows org-agent's audit; the portfolio id
+  is `eve`. Owners to confirm the tones, as with D35.
+- **Promotion rule:** mappings are data a product adds in the same release cycle (contract §9), not
+  components, so the two-uses rule does not apply. No component was added for EVE.
+
+### D42 — Conformance checks foundation use, with recorded exceptions — Decided (owner requirement, 2026-12-02; 0.11.0)
+- **Problem:** the checker caught redefined tokens and restyled state classes, but not a product's own status
+  badges, tables, dialogs, tabs, sidebar or theme switch, nor `confirm()`/`prompt()` (org-agent's audit,
+  §0.3). "Never use local badges" was a convention, not a check.
+- **Decision:** every check has a rule id. In app mode the checker also reads the rendered pages and the
+  product's CSS for local status badges, tables, dialogs, tabs, navigation outside the Shell, tabs used as
+  product navigation, local themes, unprefixed tokens, palette references, hard-coded colours and restyled
+  shared components; `--source` reads the product's own source for the same patterns plus `confirm(`,
+  `prompt(`, explicit `StatusIndicator` tones and status-to-colour maps (contract §10). `--exceptions`
+  names a JSON register: an unlisted violation fails, an entry that matches nothing fails, and an entry
+  without a reason or retirement condition fails. Nothing depends on a product declaring that it conforms.
+- **Why default-on in app mode:** an opt-in flag could be left out; the owner's requirement is that a
+  developer cannot add these without an explicit exception. Site mode is unchanged (marketing pages
+  legitimately have content tables), and `--source` applies in either mode when given.
+- **Compatibility (minor, as D33 was):** existing app-mode adopters may see new failures when they upgrade;
+  each is fixed or registered as an exception in the upgrade PR. A run on AppBoundry's studios source and
+  on org-agent's console (2026-12-02) found the patterns the audit lists and no rule firing on the shared
+  components themselves; a vendored copy of stack-ui passed as `--source` is reported, so vendored code
+  stays out of `--source` (as `vendor/` directories already are).
+- **Limits:** the checks are patterns over markup, CSS and source, not a parser of every framework: a
+  recreated component with neutral class names and no table, dialog, tab or nav semantics is still a
+  review item (org-agent IMPLEMENTATION-PLAN §7a).
+
+### D43 — ActionMenu stays deferred in 0.11.0 — Decided (0.11.0)
+- **Considered:** EVE needs per-resource actions (rotate, revoke, renew), and D26 records FeltDB's account
+  menu as the first use.
+- **Why not now:** FeltDB's use is an account menu, not a resource menu, and its source could not be read to
+  confirm a shared shape; EVE's actions work today as `Button`s, which conformance allows. Building it from
+  one confirmed shape would be the speculative component the promotion rule exists to prevent.
+- **Revisit when:** a second product's resource menu is documented (props and keyboard model), or FeltDB's
+  menu is confirmed to share EVE's shape.

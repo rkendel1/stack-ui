@@ -1,6 +1,6 @@
 # Stack design-system contract (the Boundry design foundation)
 
-Status: **0.7.0**. Brand and identity rules: `docs/brand.md`. Normative words: **must**, **must not**, **should**, **may**.
+Status: **0.11.0** (prepared; 0.10.0 is the published release). Brand and identity rules: `docs/brand.md`. Normative words: **must**, **must not**, **should**, **may**.
 Evidence for every constraint below is in `docs/audit.md`.
 
 ## 1. Principles
@@ -181,8 +181,9 @@ component guarantees by construction.
 
 **Implementation status (0.6.0).** Implemented: every row above except
 `ActionMenu`, `Drawer`, `Notification`, `Skeleton`, `List` and `StepList`
-(D26: promoted when two consuming products need them). `Checkbox`,
-`FieldGroup`, `Alert` and `ActivityTimeline` arrived in 0.6.0. The four agent-control components (D39) are unreleased.
+(D26: promoted when two consuming products need them; `ActionMenu` reconsidered and kept
+deferred in 0.11.0, D43). `Checkbox`, `FieldGroup`, `Alert` and `ActivityTimeline` arrived in 0.6.0. The four
+agent-control components (D39) and the richer Shell sidebar (D40) were released in 0.10.0.
 
 **Marketing foundation (0.6.0, `docs/brand.md` §7).** These are patterns,
 not templates:
@@ -351,6 +352,26 @@ is the observation and is not mapped yet. AuthBoundry Studio's JSON gives `attac
 and `reachable` booleans; `authboundry.studio.protection` names Studio's three
 cases, so a product passes the word, never a boolean.
 
+**Organizational EVE** (`org-agent`, product id `eve`; 0.11.0, D41)
+| Field (source) | positive | progress | attention | critical | neutral | unknown |
+|---|---|---|---|---|---|---|
+| `orgeve.invocation.status` (`org-agent:feltkit/app.ts:285`) | succeeded | dispatched ("Awaiting result") | conflict ("Conflict: nothing changed") | failed, refused | — | unknown ("Outcome unknown") |
+| `orgeve.approval.status` (`org-agent:feltkit/app.ts:498`) | approved | pending ("Pending approval") | invalidated ("No longer valid") | denied | used, withdrawn, expired | — |
+| `orgeve.knowledge.lifecycle` (`org-agent:feltkit/_knowledge.ts:211`) | accepted | proposed | disputed | — | superseded, rejected, withdrawn, retracted, archived, expired | — |
+| `orgeve.memory.status` (`org-agent:feltkit/_memory.ts:27`) | active | proposed | disputed | — | superseded, expired, archived | — |
+| `orgeve.connection.status` (`org-agent:feltkit/app.ts:169`) | active | pending | — | — | revoked | — |
+| `orgeve.grant.status` (`org-agent:feltkit/app.ts:253`) | authorized | — | — | — | revoked | — |
+| `orgeve.capability.state` (`org-agent:feltkit/apps.ts:169`) | authorized | — | expired, unavailable | — | available, revoked | — |
+| `orgeve.run.status` (`org-agent:feltkit/app.ts:417`) | completed | queued, running | waiting ("Waiting for approval") | failed | cancelled | — |
+| `orgeve.decision.outcome` (`org-agent:feltkit/app.ts:472`, a recorded decision) | allow ("Allowed") | — | approval_required | — | deny ("Denied"), unsupported ("Not supported") | — |
+| `orgeve.provider.health` (`org-agent:feltkit/app.ts:628`) | ok ("Working") | — | rate_limited | auth_failed ("Key refused"), quota ("No credit"), rejected | — | unverified ("Not verified"), unavailable ("Unreachable") |
+
+A conflict changed nothing and needs a person, so it is never `critical`. An unknown outcome is never
+positive. A used approval is spent (approved is not executed). The refusal that answered a call is the
+invocation's `refused` (`critical`); the decision record behind it is history (`deny` → `neutral`), as with
+AuthBoundry's recorded decisions. "Succeeded" is the application's report; a reconciliation is an
+`EvidenceSummary` claim, not a verification. Values are cited from org-agent `main` at `6fad81f`.
+
 Completing these tables for every field a screen uses is part of each product's
 adoption PR, reviewed by that product's owner.
 
@@ -503,3 +524,35 @@ part of its host page. It may be drawn in one theme and render no theme control;
 host page provides `THEME_INIT_SCRIPT`, its own theme control and the family markers.
 Every standalone or hosted page of a product, including one that renders the same
 component full-page, conforms in site or app mode as above.
+
+### 10.1 Foundation use and exceptions (0.11.0, D42)
+
+Every check has a **rule id**. App mode (`--app`) also checks the rendered pages and the product's CSS for
+foundation use, and `--source <dirs>` (either mode) checks the product's own application source:
+
+| Rule | Pages | CSS | Source | Fails on |
+|---|---|---|---|---|
+| `theme-script`, `theme-control`, `product-id`, `app-shell`, `main-landmark`, `family-link`, `site-footer`, `header-family` | ✓ | | | the markers above |
+| `token-redefinition`, `restyled-semantics` | | ✓ | | a redefined `--stack-*` token; restyled `.stack-status`, `-verification`, `-freshness`, `-evidence`, `-alert`, `-error`, `-unavailable`, `-button` |
+| `restyled-component` | | ✓ | | any other `.stack-*` class in a product selector |
+| `local-token` | | ✓ | | a custom property that is neither `--stack-*` nor `--<product>-*` |
+| `palette-reference` | | ✓ | | `var(--stack-palette-*)` |
+| `literal-colour` | ✓ (inline `style`) | ✓ | ✓ (`style`) | a hex, colour function or colour name outside a `--<product>-*` definition |
+| `local-status-badge` | ✓ | ✓ | ✓ | `badge`, `pill`, `lozenge` or `status` class words; a status-to-colour object map |
+| `direct-tone` | | | ✓ | `StatusIndicator` with `tone`; a status-to-tone object map |
+| `local-table`, `local-dialog`, `local-tabs` | ✓ | ✓ | ✓ | a `<table>`, `<dialog>`/`role=dialog`, `role=tab(list)` without a `stack-*` class, or such class words |
+| `local-navigation` | ✓ | ✓ | ✓ | `<nav>`, `<aside>`, `role=navigation` without a `stack-*` class; sidebar, navbar, nav, breadcrumb, pager class words |
+| `tab-navigation` | ✓ | | | a tablist (shared or not) outside `<main>` |
+| `local-theme` | ✓ | ✓ | ✓ | `data-theme`-style attributes, theme controls without `data-stack-theme-control`, `.dark`/`[data-theme]` selectors, `prefers-color-scheme` rules without `data-stack-theme`, theme storage keys other than `stack-ui.theme` |
+| `local-component` | ✓ | ✓ | ✓ | btn, button, alert, toast, spinner, loader, skeleton, empty, timeline class words |
+| `browser-dialog` | | | ✓ | `confirm(` or `prompt(` (the browser's, not a function of the file's own) |
+
+Class words are matched whole between hyphens (`eve-status-pill`), never on `stack-*` classes. Comments are
+ignored; strings are not (string-rendered pages are markup). Site mode without `--source` is unchanged.
+
+**Exceptions.** `--exceptions <file.json>` holds `{ "exceptions": [ { "id", "rule", "path", "reason",
+"retiredBy" } ] }` (other fields such as `finding` and `owner` are kept as written). `path` is a glob
+relative to the directory the check runs in (`*`, `**`, `?`). A violation fails unless an entry names its
+rule and matches its path. An entry fails when it matches no violation ("no longer occurs: remove it"), lacks
+any of those fields, repeats an id, or names an unknown rule. A run covers exceptions only for the inputs it
+was given, so one CI step passes every page, stylesheet and source directory.

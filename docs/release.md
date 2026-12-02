@@ -37,7 +37,7 @@
 |---|---|---|
 | No build (Compute, AppBoundry portal, AppPort services, AppWorks) | Vendor the static release with its `SHA256SUMS`. A test in the product checks the checksums | An ordinary product PR |
 | Node-built static site (boundry.company) | Vendor the static release (`esm/`, CSS, `brand/`). The build imports `esm/html.js` | An ordinary product PR |
-| React / Next (FeltDB, FeltKit and AuthBoundry websites, FeltDB Studio) | `node scripts/vendor-packages.mjs <product>/vendor/stack-ui` vendors `{tokens,core,react}` unmodified, with `SHA256SUMS`. The product uses `file:` dependencies until npm publishing | An ordinary product PR |
+| React / Next (FeltDB, FeltKit and AuthBoundry websites, FeltDB Studio, the EVE control plane) | The exact published npm version (0.10.0 is published, checksum-identical to its manifest), with CI checking the installed files against `releases/<version>/packages.SHA256SUMS`; or `node scripts/vendor-packages.mjs <product>/vendor/stack-ui` with `file:` dependencies | An ordinary product PR |
 
 No product depends on another product at runtime. Portfolio links are plain hyperlinks.
 
@@ -50,6 +50,7 @@ Every adopting build runs `conformance.mjs`, which ships in the static release a
 node conformance.mjs --product <id> --html <built pages> --css <own css> --require-header-family   # a product site
 node conformance.mjs --company --html <built pages> --css <own css>                                # boundry.company
 node conformance.mjs --product <id> --app --html <app pages> --css <own css>                       # an application (0.7.0)
+node conformance.mjs --product <id> --app --html <app pages> --css <own css> --source <src> --exceptions <file>  # (0.11.0)
 ```
  It checks the built pages and the product's
 own CSS for the items below and fails the build on any of them. These are tested in
@@ -68,8 +69,49 @@ own CSS for the items below and fails the build on any of them. These are tested
   document.
 - No product CSS redefines `--stack-*` tokens or recolours `.stack-status*`, `.stack-verification*`,
   `.stack-alert*` or `.stack-button*`.
+- Applications (0.11.0): no local status badges, tables, dialogs, tabs, navigation outside the Shell, theme
+  mechanisms, unprefixed tokens, palette references, hard-coded colours or `confirm()`/`prompt()`, unless a
+  registered exception says why and what retires it (contract §10.1). Tested in
+  `tests/conformance/gate.test.mjs` (a mutation per rule) and, on a page rendered in Chromium,
+  `tests/browser/conformance-gate.test.mjs`.
 - Existing product tests stay green, and the product's own accessibility checks show no new serious or
   critical violations.
+
+### The conformance gate in a product's CI (0.11.0)
+
+1. **Install or vendor the exact release.** Once published, `npm install --save-exact @stack-ui/core@0.11.0
+   @stack-ui/react@0.11.0 @stack-ui/tokens@0.11.0`, or vendor it (`scripts/vendor-packages.mjs`). In CI, run
+   `sha256sum -c <stack-ui>/releases/0.11.0/packages.SHA256SUMS` inside `node_modules/@stack-ui` (its `core/`,
+   `react/` and `tokens/` directories are the manifest's paths); this is how the published 0.10.0 tarballs
+   were checked.
+2. **Snapshot the rendered pages.** In the product's browser test, after each route renders, save
+   `'<!doctype html>' + document.documentElement.outerHTML` to a directory such as `test-results/pages/`
+   (one file per page, with dialogs open where a page has them). Server-rendered apps can render to files
+   instead. stack-ui's own example: `tests/browser/conformance-gate.test.mjs`.
+3. **Run the gate after the snapshots**, failing the build on a non-zero exit:
+
+   ```sh
+   npx stack-ui-conformance --product <id> --app \
+     --html test-results/pages --css src/<product>.css --source src --exceptions stack-exceptions.json
+   ```
+
+   Pass every page, every product stylesheet (not the vendored ones) and the whole source directory in one
+   run: an exception for a file the run did not read is reported as no longer occurring.
+4. **Register what must stay, nothing else.** `stack-exceptions.json`:
+
+   ```json
+   { "exceptions": [
+     { "id": "E-3", "rule": "local-table", "path": "src/RoleMatrix.tsx",
+       "reason": "the role matrix is a two-axis grid DataTable does not model",
+       "retiredBy": "a shared grid component, or the matrix redesigned as a list", "finding": "SC-07", "owner": "…" }
+   ] }
+   ```
+
+   The failure output names each violation's rule (`[local-table]`) and path, so the entry can be written
+   from it. Rule ids and what they catch: contract §10.1.
+
+Upgrading an application to 0.11.0 can surface new failures in app mode (D42); fix them or register them in
+the upgrade PR. Site mode without `--source` is unchanged.
 
 ## Maintenance
 

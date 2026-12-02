@@ -29,6 +29,7 @@ jobs:
       - run: pnpm check:boundary
       - run: pnpm check:types
       - run: pnpm test:unit
+      - run: pnpm test:conformance
       - run: pnpm exec playwright-core install --with-deps chromium
       - run: pnpm test:browser
       - run: node scripts/package-static.mjs
