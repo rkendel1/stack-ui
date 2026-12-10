@@ -102,7 +102,7 @@ npm publishing stays the opt-in job.
 **Not in 0.11.0:** `ActionMenu` (D43), `Drawer`, `Notification`, `Skeleton`, `List`, `StepList` (D26); a
 searchable picker, a budget meter and a schema-driven input form (one product each). Nothing was published.
 
-## Unreleased (branch `claude/collab-space-foundation-gaps`; not versioned, not published)
+## 0.12.0 (minor)
 
 **New**
 - Collab Space state mappings `collab.session.status`, `collab.decision.status`, `collab.commitment.status`
@@ -117,7 +117,7 @@ searchable picker, a budget meter and a schema-driven input form (one product ea
 - Conformance `--source`: a `role` passed to the shared `Dialog`/`ConfirmAction` is no longer `local-dialog`.
 
 **Changed behaviour:** none for existing adopters; no component, class, token or existing mapping changed.
-The version is not bumped: the owner decides whether this is 0.12.0 (new mappings and a flag make it minor).
+Versioned 0.12.0 because the new mappings and flag make it minor.
 
 ## Decisions needed before npm publishing
 

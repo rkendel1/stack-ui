@@ -528,7 +528,7 @@ Status of each entry: **Decided** (recommended, PR1 asks for approval),
 - **Revisit when:** a second product's resource menu is documented (props and keyboard model), or FeltDB's
   menu is confirmed to share EVE's shape.
 
-### D44 — Collab Space states are foundation mappings — Proposed (needs owner confirmation; unreleased)
+### D44 — Collab Space states are foundation mappings — Proposed (needs owner confirmation; 0.12.0)
 - **Problem:** Collab Space (a FeltKit application outside the Boundry portfolio) shows session, decision and
   commitment statuses. With no mapping, `StatusIndicator` renders them in the unknown tone with "?", and
   conformance forbids the product from choosing a tone itself (`direct-tone`).
@@ -541,7 +541,7 @@ Status of each entry: **Decided** (recommended, PR1 asks for approval),
 - **Open for the owner:** whether a non-portfolio product's fields belong in `states.js` (the `collab.`
   prefix keeps them apart), and whether "superseded" should be neutral or attention.
 
-### D45 — Conformance for independent applications (`--independent <id>`) — Proposed (unreleased)
+### D45 — Conformance for independent applications (`--independent <id>`) — Proposed (0.12.0)
 - **Problem:** 0.11.0 refuses `--product` ids outside the portfolio, so an application that adopts stack-ui
   but is not a Boundry product (Collab Space) cannot run the gate at all — and an unchecked adopter is the
   case D42 exists to prevent.
@@ -552,7 +552,7 @@ Status of each entry: **Decided** (recommended, PR1 asks for approval),
 - **Limits:** the id is not registered anywhere; it only labels output. Four unit tests cover acceptance,
   refusal of portfolio ids, refusal without `--app`, and `family-claim`.
 
-### D46 — Collab Space cross-product standings — Proposed (needs owner confirmation; unreleased)
+### D46 — Collab Space cross-product standings — Proposed (needs owner confirmation; 0.12.0)
 - **Problem:** Collab Space's Slice 4 shows, for a decision promoted from another product, what the last read
   of that product found, and whether another product's reading of a decision is stale. Without mappings these
   render as label-only "?" indicators: `unavailable` (the source did not answer) and `inaccessible` (the source
@@ -563,7 +563,7 @@ Status of each entry: **Decided** (recommended, PR1 asks for approval),
   current positive, stale attention. Unit tests pin every value and that the two refusals differ in label.
 - **Open for the owner:** the same as D44, and whether `inaccessible` should be critical.
 
-### Unreleased fixes found by Collab Space adoption
+### 0.12.0 fixes found by Collab Space adoption
 - **React SVG presentation attributes:** `toReact` passed `stroke-width` through unchanged and React warned
   on every Shell render (sidebar toggle icon). Hyphenated attributes other than `aria-*`/`data-*` are now
   camel-cased; a browser parity test fails without the fix.
