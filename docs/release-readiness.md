@@ -102,6 +102,20 @@ npm publishing stays the opt-in job.
 **Not in 0.11.0:** `ActionMenu` (D43), `Drawer`, `Notification`, `Skeleton`, `List`, `StepList` (D26); a
 searchable picker, a budget meter and a schema-driven input form (one product each). Nothing was published.
 
+## Unreleased (branch `claude/collab-space-foundation-gaps`; not versioned, not published)
+
+**New**
+- Collab Space state mappings `collab.session.status`, `collab.decision.status`, `collab.commitment.status`
+  (D44, awaiting owner confirmation).
+- `conformance.mjs --independent <id>` for applications outside the portfolio, with rule `family-claim` (D45).
+
+**Fixed**
+- React: hyphenated SVG attributes are camel-cased (no `stroke-width` warning from the Shell sidebar toggle).
+- React types: `TextField` accepts `type` `date`, `time` and `datetime-local` (the core already rendered them).
+
+**Changed behaviour:** none for existing adopters; no component, class, token or existing mapping changed.
+The version is not bumped: the owner decides whether this is 0.12.0 (new mappings and a flag make it minor).
+
 ## Decisions needed before npm publishing
 
 *(Written for 0.6.1. Since then the packages were published under `@stack-ui` from 0.8.1, with the MIT

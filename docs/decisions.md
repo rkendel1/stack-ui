@@ -527,3 +527,35 @@ Status of each entry: **Decided** (recommended, PR1 asks for approval),
   one confirmed shape would be the speculative component the promotion rule exists to prevent.
 - **Revisit when:** a second product's resource menu is documented (props and keyboard model), or FeltDB's
   menu is confirmed to share EVE's shape.
+
+### D44 — Collab Space states are foundation mappings — Proposed (needs owner confirmation; unreleased)
+- **Problem:** Collab Space (a FeltKit application outside the Boundry portfolio) shows session, decision and
+  commitment statuses. With no mapping, `StatusIndicator` renders them in the unknown tone with "?", and
+  conformance forbids the product from choosing a tone itself (`direct-tone`).
+- **Decision:** `collab.session.status` (completed positive, active good, planned neutral),
+  `collab.decision.status` (accepted positive, proposed good, rejected and superseded neutral) and
+  `collab.commitment.status` (completed positive, in_progress good, blocked attention, open and cancelled
+  neutral). Listed in the contract's "Collab Space" table; unit tests pin every value.
+- **Why in the foundation:** D4 keys mappings by source field so that a tone is decided once, here, not per
+  product. The alternative — the product mapping states to colours — is exactly what `direct-tone` forbids.
+- **Open for the owner:** whether a non-portfolio product's fields belong in `states.js` (the `collab.`
+  prefix keeps them apart), and whether "superseded" should be neutral or attention.
+
+### D45 — Conformance for independent applications (`--independent <id>`) — Proposed (unreleased)
+- **Problem:** 0.11.0 refuses `--product` ids outside the portfolio, so an application that adopts stack-ui
+  but is not a Boundry product (Collab Space) cannot run the gate at all — and an unchecked adopter is the
+  case D42 exists to prevent.
+- **Decision:** `--independent <id>` (app mode only) runs every app-mode check except the product-id check,
+  and adds `family-claim`: the page must not carry the "A Boundry product" family link. Ids in the portfolio,
+  the company site, ids starting with `stack` and malformed ids are refused, so the flag cannot be used to
+  skip a portfolio product's identity check. A non-portfolio `--product` error now names the flag.
+- **Limits:** the id is not registered anywhere; it only labels output. Four unit tests cover acceptance,
+  refusal of portfolio ids, refusal without `--app`, and `family-claim`.
+
+### Unreleased fixes found by Collab Space adoption
+- **React SVG presentation attributes:** `toReact` passed `stroke-width` through unchanged and React warned
+  on every Shell render (sidebar toggle icon). Hyphenated attributes other than `aria-*`/`data-*` are now
+  camel-cased; a browser parity test fails without the fix.
+- **TextField date types:** the core already rendered `type="date" | "time" | "datetime-local"`; the React
+  declaration did not allow them, so adopters had to cast. The types, a fixture and a type test now cover
+  them. No DOM change.

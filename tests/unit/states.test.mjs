@@ -113,6 +113,10 @@ const SOURCE = {
   'orgeve.run.status': ['queued', 'running', 'waiting', 'completed', 'failed', 'cancelled'],
   'orgeve.decision.outcome': ['allow', 'deny', 'approval_required', 'unsupported'],
   'orgeve.provider.health': ['unverified', 'ok', 'auth_failed', 'quota', 'rate_limited', 'unavailable', 'rejected'],
+  // collab-space: shared/model.ts:308-312
+  'collab.session.status': ['planned', 'active', 'completed'],
+  'collab.decision.status': ['proposed', 'accepted', 'rejected', 'superseded'],
+  'collab.commitment.status': ['open', 'in_progress', 'blocked', 'completed', 'cancelled'],
 };
 
 for (const [field, values] of Object.entries(SOURCE)) {
@@ -330,4 +334,20 @@ test('EVE: conflict is not failure, unknown is never positive, and nothing is po
     'orgeve.decision.outcome=allow', 'orgeve.grant.status=authorized', 'orgeve.invocation.status=succeeded',
     'orgeve.knowledge.lifecycle=accepted', 'orgeve.memory.status=active', 'orgeve.provider.health=ok', 'orgeve.run.status=completed',
   ]);
+});
+
+test('Collab Space: a proposal is not a decision, a blocked commitment needs a person, ends are history', () => {
+  const tone = (field, value) => resolve(field, value).tone;
+  assert.equal(tone('collab.decision.status', 'proposed'), 'progress');
+  assert.equal(tone('collab.decision.status', 'accepted'), 'positive');
+  for (const value of ['rejected', 'superseded']) assert.equal(tone('collab.decision.status', value), 'neutral', value);
+  assert.equal(tone('collab.commitment.status', 'blocked'), 'attention');
+  assert.equal(tone('collab.commitment.status', 'open'), 'neutral');
+  assert.equal(tone('collab.commitment.status', 'cancelled'), 'neutral');
+  assert.equal(resolve('collab.commitment.status', 'in_progress').label, 'In progress');
+  assert.equal(tone('collab.session.status', 'planned'), 'neutral');
+  // Nothing in Collab Space is critical: no value reports a failure.
+  for (const field of fields().condition.filter((f) => f.startsWith('collab.'))) {
+    for (const value of valuesOf(field)) assert.notEqual(tone(field, value), 'critical', `${field}.${value}`);
+  }
 });

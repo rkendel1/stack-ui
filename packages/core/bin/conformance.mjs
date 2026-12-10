@@ -3,7 +3,7 @@
 // Run by every Boundry site and product build so a build that drifts from
 // the design system fails. Zero dependencies.
 //
-//   node conformance.mjs --product <id>|--company
+//   node conformance.mjs --product <id>|--company|--independent <id>
 //        --html <file|dir>...         built pages to check (dirs are searched for *.html)
 //        [--css <file|dir>...]        the product's OWN stylesheets (not the vendored ones)
 //        [--source <file|dir>...]     the product's OWN application source (0.11.0): js, jsx, ts,
@@ -15,6 +15,11 @@
 //                                     and check foundation use (0.11.0): no local status badges,
 //                                     tables, dialogs, tabs, navigation, theme or colours
 //        [--tokens <tokens.css>]      defaults to the vendored copy next to this file
+//
+// --independent <id> (with --app) checks an application built on the foundation that is not a
+// Boundry portfolio product (docs/decisions.md D45). The same foundation-use rules apply, with
+// --<id>-* as its token prefix; it carries no data-stack-product and must not carry the
+// "A Boundry product" link, which would claim a membership it does not have.
 //
 // Element checks (theme control, footer, header, app shell) read the page's markup only:
 // text inside <script>, <style>, <template> and comments is not markup, so an inlined
@@ -46,6 +51,7 @@ export const RULES = Object.freeze({
   'app-shell': 'the app shell (Shell, or a frame marked data-stack-shell)',
   'main-landmark': 'a <main> landmark',
   'family-link': 'the "A Boundry product" link to boundry.company',
+  'family-claim': 'an independent application claiming to be a Boundry product',
   // Product CSS (both modes)
   'token-redefinition': 'redefining a --stack-* token',
   'restyled-semantics': 'restyling shared state, evidence or action classes',
@@ -67,7 +73,7 @@ export const RULES = Object.freeze({
 });
 
 function parseArgs(argv) {
-  const args = { html: [], css: [], source: [], product: null, company: false, headerFamily: false, app: false, tokens: null, exceptions: null };
+  const args = { html: [], css: [], source: [], product: null, company: false, independent: false, headerFamily: false, app: false, tokens: null, exceptions: null };
   let list = null;
   for (const arg of argv) {
     if (arg === '--html') list = args.html;
@@ -76,8 +82,9 @@ function parseArgs(argv) {
     else if (arg === '--company') { args.company = true; list = null; }
     else if (arg === '--require-header-family') { args.headerFamily = true; list = null; }
     else if (arg === '--app') { args.app = true; list = null; }
-    else if (arg === '--product' || arg === '--tokens' || arg === '--exceptions') list = arg;
+    else if (arg === '--product' || arg === '--independent' || arg === '--tokens' || arg === '--exceptions') list = arg;
     else if (list === '--product') { args.product = arg; list = null; }
+    else if (list === '--independent') { args.product = arg; args.independent = true; list = null; }
     else if (list === '--tokens') { args.tokens = arg; list = null; }
     else if (list === '--exceptions') { args.exceptions = arg; list = null; }
     else if (Array.isArray(list)) list.push(arg);
@@ -314,8 +321,16 @@ export async function conformanceReport(options) {
   const tokensPath = options.tokens || firstExisting([join(here, '../../tokens/css/tokens.css'), join(here, 'tokens.css')]);
   const done = (failures) => ({ failures, display: failures, violations, excepted: [], exceptions: [] });
 
-  if (!options.company && !PORTFOLIO.products.some((p) => p.id === options.product)) {
-    return done([`arguments: --product must be a Boundry portfolio id (${PORTFOLIO.products.map((p) => p.id).join(', ')}) or use --company`]);
+  const inPortfolio = PORTFOLIO.products.some((p) => p.id === options.product);
+  if (options.independent) {
+    if (options.company) return done(['arguments: --independent names an application outside the portfolio; it cannot be the company site']);
+    if (!options.app) return done(['arguments: --independent is for applications (--app); a website outside the portfolio has no Boundry footer to check']);
+    if (inPortfolio) return done([`arguments: ${options.product} is a Boundry portfolio product: check it with --product ${options.product}`]);
+    if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(options.product || '') || /^stack(-|$)/.test(options.product)) {
+      return done([`arguments: --independent needs a lower-case id (letters, digits, single hyphens), not "stack": it is the token prefix --<id>-*`]);
+    }
+  } else if (!options.company && !inPortfolio) {
+    return done([`arguments: --product must be a Boundry portfolio id (${PORTFOLIO.products.map((p) => p.id).join(', ')}), --independent <id> for an application outside the portfolio, or --company`]);
   }
   if (options.company && options.app) {
     return done(['arguments: --app is for a product application; the company site has no app mode']);
@@ -340,7 +355,7 @@ export async function conformanceReport(options) {
         ? 'missing the shared theme control: render Shell with theme: { preference, onChange } (or ThemeSwitch), so the markup has a control carrying data-stack-theme-control; an inlined script does not count'
         : 'missing the shared theme control (ThemeSwitch or Shell theme): sites must offer System, Light and Dark; the markup needs a control carrying data-stack-theme-control, and an inlined script does not count');
     }
-    if (!options.company && !tags.some((tag) => tag.attrs['data-stack-product'] === options.product)) {
+    if (!options.company && !options.independent && !tags.some((tag) => tag.attrs['data-stack-product'] === options.product)) {
       fail('product-id', where, `the page does not declare data-stack-product="${options.product}"`);
     }
 
@@ -351,7 +366,11 @@ export async function conformanceReport(options) {
         fail('app-shell', where, 'missing the app shell: render Shell({ product: { id } }), or mark the product\'s own frame with data-stack-shell');
       }
       if (!tags.some((tag) => tag.name === 'main' || tag.attrs.role === 'main')) fail('main-landmark', where, 'the app shell has no <main> landmark');
-      if (!familyLinks(markup, tags, company).length) {
+      if (options.independent) {
+        if (familyLinks(markup, tags, company).length) {
+          fail('family-claim', where, `${options.product} is not a Boundry portfolio product, but the page carries "A Boundry product" linking to ${company}`);
+        }
+      } else if (!familyLinks(markup, tags, company).length) {
         fail('family-link', where, `the app shell does not carry "A Boundry product" linking to ${company} (Shell({ product: { id } }) adds it; family: false removes it)`);
       }
       checkRenderedUse(where, markup, tags, fail);

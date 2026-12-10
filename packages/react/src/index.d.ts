@@ -318,7 +318,8 @@ export interface TextFieldProps extends FieldBase {
   value?: string | number;
   /** Called with the new value on every edit. Without it the control is uncontrolled. */
   onChange?: (value: string) => void;
-  type?: 'text' | 'email' | 'url' | 'number' | 'password' | 'search' | 'tel';
+  /** `date`, `time` and `datetime-local` are the browser's own pickers; the value is the input's (e.g. YYYY-MM-DD). */
+  type?: 'text' | 'email' | 'url' | 'number' | 'password' | 'search' | 'tel' | 'date' | 'time' | 'datetime-local';
   placeholder?: string;
   /** A textarea instead of an input. */
   multiline?: boolean;

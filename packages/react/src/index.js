@@ -13,6 +13,11 @@ const RENAMED = {
   readonly: 'readOnly', autocomplete: 'autoComplete', inputmode: 'inputMode', maxlength: 'maxLength',
   minlength: 'minLength', spellcheck: 'spellCheck',
 };
+/// React names SVG presentation attributes in camelCase (`stroke-width` → `strokeWidth`) and
+/// warns about the hyphenated form; aria-* and data-* keep their hyphens. The rendered DOM is
+/// the same either way: React writes `strokeWidth` back as `stroke-width`.
+const reactName = (name) => RENAMED[name]
+  || (name.includes('-') && !/^(aria|data)-/.test(name) ? name.replace(/-([a-z])/g, (_, c) => c.toUpperCase()) : name);
 const EVENTS = { click: 'onClick', change: 'onChange', input: 'onInput', submit: 'onSubmit', keydown: 'onKeyDown', cancel: 'onCancel', close: 'onClose' };
 
 /// Render a view tree (or string, array, React element) as React nodes.
@@ -28,7 +33,7 @@ export function toReact(value, key) {
     const props = identity === undefined ? {} : { key: identity };
     for (const [name, attr] of Object.entries(value.a)) {
       if (attr === null || attr === undefined || attr === false) continue;
-      props[RENAMED[name] || name] = attr;
+      props[reactName(name)] = attr;
     }
     const control = value.t === 'input' || value.t === 'select' || value.t === 'textarea';
     for (const [event, handler] of Object.entries(value.on || {})) {

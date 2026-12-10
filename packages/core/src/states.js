@@ -241,6 +241,18 @@ const CONDITION = {
     ok: [P, 'Working'], rate_limited: [A, 'Rate limited'], auth_failed: [C, 'Key refused'], quota: [C, 'No credit'],
     rejected: [C, 'Rejected'], unverified: [U, 'Not verified'], unavailable: [U, 'Unreachable'],
   },
+  // ---- Collab Space (rkendel1/collab-space; outside the portfolio; D44, owner to confirm) ----
+  // collab-space: shared/model.ts `SESSION_STATUSES` (planned → active → completed).
+  'collab.session.status': { completed: [P, 'Completed'], active: [G, 'Active'], planned: [N, 'Planned'] },
+  // collab-space: shared/model.ts `DECISION_STATUSES`. Accepting is a separate explicit act, so a
+  // proposal is in progress, not done; a rejected or superseded decision is history, as EVE's
+  // knowledge lifecycle.
+  'collab.decision.status': { accepted: [P, 'Accepted'], proposed: [G, 'Proposed'], rejected: [N, 'Rejected'], superseded: [N, 'Superseded'] },
+  // collab-space: shared/model.ts `COMMITMENT_STATUSES`. `blocked` needs a person; `open` is not
+  // started (neutral, never positive); `cancelled` is an end by intent.
+  'collab.commitment.status': {
+    completed: [P, 'Completed'], in_progress: [G, 'In progress'], blocked: [A, 'Blocked'], open: [N, 'Open'], cancelled: [N, 'Cancelled'],
+  },
 };
 
 /// Verification-axis mappings: field value → verification state.
