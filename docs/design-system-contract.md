@@ -378,6 +378,8 @@ AuthBoundry's recorded decisions. "Succeeded" is the application's report; a rec
 | `collab.session.status` (`collab-space:shared/model.ts:308`) | completed | active | — | — | planned | — |
 | `collab.decision.status` (`collab-space:shared/model.ts:310`) | accepted | proposed | — | — | rejected, superseded | — |
 | `collab.commitment.status` (`collab-space:shared/model.ts:312`) | completed | in_progress ("In progress") | blocked | — | open, cancelled | — |
+| `collab.source.standing` (`collab-space:shared/crossproduct.ts:32`) | current | — | changed, inaccessible | — | retired | unavailable |
+| `collab.consumer.state` (`collab-space:feltkit/promotions.ts`, `consumers`) | current | — | stale | — | — | — |
 
 Accepting a decision is a separate explicit act, so a proposal is in progress, never positive. Rejected and
 superseded decisions are history and stay inspectable. Collab Space reports no failure state, so none of its

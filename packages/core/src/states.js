@@ -253,6 +253,16 @@ const CONDITION = {
   'collab.commitment.status': {
     completed: [P, 'Completed'], in_progress: [G, 'In progress'], blocked: [A, 'Blocked'], open: [N, 'Open'], cancelled: [N, 'Cancelled'],
   },
+  // collab-space: shared/crossproduct.ts `SOURCE_STANDINGS`, the last read of another product's
+  // resource a decision was promoted from. `changed` needs a person to look; `inaccessible` is the
+  // source's own refusal (an access fact, not a failure); `unavailable` is "did not answer":
+  // undetermined, like Compute's unreachable; `retired` is no longer listed, history.
+  'collab.source.standing': {
+    current: [P, 'Source unchanged'], changed: [A, 'Source changed'], inaccessible: [A, 'Source refused'], unavailable: [U, 'Source unavailable'], retired: [N, 'No longer listed'],
+  },
+  // collab-space: feltkit/promotions.ts `consumers` (`stale`): whether what another product last read
+  // of a decision is still what the decision is.
+  'collab.consumer.state': { current: [P, 'Current'], stale: [A, 'Stale'] },
 };
 
 /// Verification-axis mappings: field value → verification state.

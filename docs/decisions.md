@@ -552,6 +552,17 @@ Status of each entry: **Decided** (recommended, PR1 asks for approval),
 - **Limits:** the id is not registered anywhere; it only labels output. Four unit tests cover acceptance,
   refusal of portfolio ids, refusal without `--app`, and `family-claim`.
 
+### D46 — Collab Space cross-product standings — Proposed (needs owner confirmation; unreleased)
+- **Problem:** Collab Space's Slice 4 shows, for a decision promoted from another product, what the last read
+  of that product found, and whether another product's reading of a decision is stale. Without mappings these
+  render as label-only "?" indicators: `unavailable` (the source did not answer) and `inaccessible` (the source
+  refused) then look alike, though one is the network and the other is the source's authorization.
+- **Decision:** `collab.source.standing` — current positive; changed and inaccessible attention (a person
+  should look; a refusal is an access fact, not a failure, so nothing is critical, as D44); unavailable
+  unknown (undetermined, like Compute's unreachable); retired neutral (history). `collab.consumer.state` —
+  current positive, stale attention. Unit tests pin every value and that the two refusals differ in label.
+- **Open for the owner:** the same as D44, and whether `inaccessible` should be critical.
+
 ### Unreleased fixes found by Collab Space adoption
 - **React SVG presentation attributes:** `toReact` passed `stroke-width` through unchanged and React warned
   on every Shell render (sidebar toggle icon). Hyphenated attributes other than `aria-*`/`data-*` are now
