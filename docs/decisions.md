@@ -559,3 +559,6 @@ Status of each entry: **Decided** (recommended, PR1 asks for approval),
 - **TextField date types:** the core already rendered `type="date" | "time" | "datetime-local"`; the React
   declaration did not allow them, so adopters had to cast. The types, a fixture and a type test now cover
   them. No DOM change.
+- **`--source` false positive on the shared Dialog:** `<Dialog role="alertdialog">` (Dialog's own prop) was
+  reported as `local-dialog`. Role attributes inside a `Dialog` or `ConfirmAction` opening tag are no longer
+  reported; the same role on a product's own element still is (unit test fails without the fix).

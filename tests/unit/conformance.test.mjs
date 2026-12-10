@@ -226,3 +226,18 @@ test('--independent on the command line', () => {
   const ok = app(independentPage());
   assert.match(execFileSync('node', [cli, '--independent', 'collab-space', '--app', '--html', join(ok, 'out'), '--tokens', tokens]).toString(), /passed/);
 });
+
+test('--source: a role passed to the shared Dialog or ConfirmAction is its prop, not a local dialog', async () => {
+  const dir = app(independentPage());
+  mkdirSync(join(dir, 'src'));
+  writeFileSync(join(dir, 'src', 'Shared.jsx'), [
+    'export const A = ({ t }) => <Dialog id="c" open role="alertdialog" title={t} attrs={{ "data-kind": "x" }}>x</Dialog>;',
+    'export const B = () => <ConfirmAction open title="Revoke?" role="alertdialog" onConfirm={() => {}} />;',
+  ].join('\n'));
+  assert.deepEqual(await checkIndependent(dir, { source: [join(dir, 'src')] }), []);
+  // The same role on an element of the product's own is still a local dialog.
+  writeFileSync(join(dir, 'src', 'Local.jsx'), 'export const C = () => <div role="alertdialog" aria-label="Withdraw">x</div>;');
+  const failures = await checkIndependent(dir, { source: [join(dir, 'src')] });
+  assert.equal(failures.length, 1, failures.join('\n'));
+  assert.match(failures[0], /Local\.jsx:1: \[local-dialog\]/);
+});

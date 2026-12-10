@@ -528,6 +528,12 @@ function checkSource(file, code, themeKey, fail) {
       if (rule && looksLikeClass(text, token)) fail(rule, file, `class "${token}": ${RULES[rule]}`, at(match.index));
     }
   }
+  // A role passed to the shared Dialog or ConfirmAction (Dialog's role="alertdialog") is the shared component's
+  // own prop, not a local dialog: the role attributes inside those elements' opening tags are not reported.
+  const sharedRole = new Set();
+  for (const match of code.matchAll(/<(?:Dialog|ConfirmAction)\b(?:[^>"'{}]|"[^"]*"|'[^']*'|\{[^{}]*\})*?\brole\s*=/g)) {
+    sharedRole.add(match.index + match[0].search(/\brole\s*=$/));
+  }
   for (const [pattern, rule, what] of [
     [/<table\b/g, 'local-table', '<table>: render lists with DataTable'],
     [/<dialog\b/g, 'local-dialog', '<dialog>: use Dialog, or ConfirmAction'],
@@ -535,7 +541,7 @@ function checkSource(file, code, themeKey, fail) {
     [/(?<!\[)\brole\s*=\s*\{?\s*["']tab(?:list)?["']/g, 'local-tabs', 'role="tab(list)": use Tabs (sections of one resource) or Shell navigation'],
     [/<(?:nav|aside)\b/g, 'local-navigation', '<nav>/<aside>: product navigation belongs in Shell navigation'],
   ]) {
-    for (const match of code.matchAll(pattern)) fail(rule, file, what, at(match.index));
+    for (const match of code.matchAll(pattern)) if (!sharedRole.has(match.index)) fail(rule, file, what, at(match.index));
   }
   // Theme of the product's own: storage keys, attributes, classes, OS queries.
   for (const match of code.matchAll(/\b(?:localStorage|sessionStorage)\s*\.\s*(?:getItem|setItem|removeItem)\s*\(\s*(["'`])([^"'`]*)\1/g)) {

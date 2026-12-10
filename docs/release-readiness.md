@@ -112,6 +112,7 @@ searchable picker, a budget meter and a schema-driven input form (one product ea
 **Fixed**
 - React: hyphenated SVG attributes are camel-cased (no `stroke-width` warning from the Shell sidebar toggle).
 - React types: `TextField` accepts `type` `date`, `time` and `datetime-local` (the core already rendered them).
+- Conformance `--source`: a `role` passed to the shared `Dialog`/`ConfirmAction` is no longer `local-dialog`.
 
 **Changed behaviour:** none for existing adopters; no component, class, token or existing mapping changed.
 The version is not bumped: the owner decides whether this is 0.12.0 (new mappings and a flag make it minor).
