@@ -35,6 +35,8 @@ import { TextField, Select, Form, Dialog, ConfirmAction, confirmAction, formDial
 
 export const field = TextField({ name: 'name', label: 'Key name', required: true, hint: 'Shown in lists', onChange: (value: string) => value });
 export const area = TextField({ name: 'payload', label: 'Payload JSON', multiline: true, rows: 6 });
+export const due = TextField({ name: 'due', label: 'Due date', type: 'date', min: '2026-01-01' });
+export const starts = TextField({ name: 'starts', label: 'Starts', type: 'datetime-local' });
 export const choice = Select({ name: 'priority', label: 'Priority', options: ['normal', { value: 'high', label: 'High' }], value: 'normal' });
 export const form = Form({ label: 'Create API key', submitLabel: 'Create API key', busy: false, onSubmit: (event) => event.preventDefault(), children: field });
 export const dialog = Dialog({ title: 'Edit', open: true, onClose: () => undefined });

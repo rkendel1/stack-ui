@@ -67,3 +67,28 @@ test('slot content passes through: DOM nodes in dom.js, elements in React', asyn
   }, markup);
   assert.deepEqual(fromDom, fromReact);
 });
+
+test('React renders SVG presentation attributes without warnings (the Shell sidebar toggle)', async () => {
+  const warnings = [];
+  const original = console.error;
+  console.error = (...args) => warnings.push(args.map(String).join(' '));
+  let markup;
+  try {
+    markup = renderToStaticMarkup(createElement(Stack.Shell, {
+      product: { name: 'Example', homeHref: '/' },
+      navigation: [{ id: 'home', label: 'Home', href: '/', current: true }],
+      onSidebarToggle: () => {},
+    }));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(warnings.filter((w) => /Invalid DOM property/.test(w)), []);
+  assert.match(markup, /stroke-width="1\.5"/);
+  const [fromReact, fromDom] = await page.evaluate((markup) => {
+    const t = document.createElement('template');
+    t.setHTMLUnsafe ? t.setHTMLUnsafe(markup) : (t.innerHTML = markup);
+    const shell = window.StackUI.dom.Shell({ product: { name: 'Example', homeHref: '/' }, navigation: [{ id: 'home', label: 'Home', href: '/', current: true }], onSidebarToggle: () => {} });
+    return [window.__canon(t.content.firstElementChild), window.__canon(shell)];
+  }, markup);
+  assert.deepEqual(fromDom, fromReact);
+});

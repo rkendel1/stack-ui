@@ -372,6 +372,17 @@ invocation's `refused` (`critical`); the decision record behind it is history (`
 AuthBoundry's recorded decisions. "Succeeded" is the application's report; a reconciliation is an
 `EvidenceSummary` claim, not a verification. Values are cited from org-agent `main` at `6fad81f`.
 
+**Collab Space** (`collab-space`, outside the Boundry portfolio; D44, owner to confirm)
+| Field (source) | positive | progress | attention | critical | neutral | unknown |
+|---|---|---|---|---|---|---|
+| `collab.session.status` (`collab-space:shared/model.ts:308`) | completed | active | — | — | planned | — |
+| `collab.decision.status` (`collab-space:shared/model.ts:310`) | accepted | proposed | — | — | rejected, superseded | — |
+| `collab.commitment.status` (`collab-space:shared/model.ts:312`) | completed | in_progress ("In progress") | blocked | — | open, cancelled | — |
+
+Accepting a decision is a separate explicit act, so a proposal is in progress, never positive. Rejected and
+superseded decisions are history and stay inspectable. Collab Space reports no failure state, so none of its
+values is critical.
+
 Completing these tables for every field a screen uses is part of each product's
 adoption PR, reviewed by that product's owner.
 

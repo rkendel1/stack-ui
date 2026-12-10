@@ -183,3 +183,61 @@ test('--app on the command line; --app with --company is refused', async () => {
   assert.deepEqual(await checkConformance({ company: true, app: true, html: [join(ok, 'out')], css: [], tokens }),
     ['arguments: --app is for a product application; the company site has no app mode']);
 });
+
+// D45: an application built on the foundation outside the Boundry portfolio.
+const independentPage = ({ id, extra = '' } = {}) => `<!doctype html><html lang="en"><head><script>${THEME_INIT_SCRIPT}</script></head><body>
+${html.Shell({ product: { ...(id ? { id } : {}), name: 'Collab Space', homeHref: '/' }, theme: { preference: 'system' }, navigation: [{ id: 'w', label: 'Workspaces', href: '/', current: true }], children: 'Workspaces' })}
+${extra}</body></html>`;
+const checkIndependent = (dir, extra = {}) => checkConformance({ product: 'collab-space', independent: true, app: true, html: [join(dir, 'out')], css: [], tokens, ...extra });
+
+test('--independent: an application outside the portfolio passes with its own token prefix and no family link', async () => {
+  const dir = app(independentPage());
+  writeFileSync(join(dir, 'app.css'), ':root { --collab-space-note: light-dark(#fff6bf, #4a4016); }\n.board { background: var(--collab-space-note); }');
+  assert.deepEqual(await checkIndependent(dir, { css: [join(dir, 'app.css')] }), []);
+  // Its own prefix only: another product's token is still local.
+  writeFileSync(join(dir, 'bad.css'), ':root { --feltdb-note: #fff; }');
+  const failures = await checkIndependent(dir, { css: [join(dir, 'bad.css')] });
+  assert.ok(failures.some((f) => /\[local-token\].*--feltdb-note/.test(f)), failures.join('\n'));
+});
+
+test('--independent: claiming "A Boundry product" fails as family-claim; every other app rule still applies', async () => {
+  const claim = `<a href="https://boundry.company">A Boundry product</a>`;
+  const failures = await checkIndependent(app(independentPage({ extra: claim })));
+  assert.equal(failures.length, 1, failures.join('\n'));
+  assert.match(failures[0], /collab-space is not a Boundry portfolio product/);
+  const local = await checkIndependent(app(independentPage({ extra: '<span class="state-badge">ok</span>' })));
+  assert.ok(local.some((f) => /local-status-badge/.test(f)), local.join('\n'));
+});
+
+test('--independent is refused for a portfolio id, a website, the company site, or an id that is not a prefix', async () => {
+  const dir = app(independentPage());
+  const out = [join(dir, 'out')];
+  assert.match((await checkConformance({ product: 'feltdb', independent: true, app: true, html: out, tokens }))[0], /is a Boundry portfolio product: check it with --product feltdb/);
+  assert.match((await checkConformance({ product: 'collab-space', independent: true, html: out, tokens }))[0], /is for applications/);
+  for (const bad of ['Collab', 'collab--space', 'stack', 'stack-x', '']) {
+    assert.match((await checkConformance({ product: bad, independent: true, app: true, html: out, tokens }))[0], /lower-case id/, bad);
+  }
+  // Without --independent, a non-portfolio id points at it.
+  assert.match((await checkConformance({ product: 'collab-space', app: true, html: out, tokens }))[0], /--independent <id> for an application outside the portfolio/);
+});
+
+test('--independent on the command line', () => {
+  const cli = new URL('../../packages/core/bin/conformance.mjs', import.meta.url).pathname;
+  const ok = app(independentPage());
+  assert.match(execFileSync('node', [cli, '--independent', 'collab-space', '--app', '--html', join(ok, 'out'), '--tokens', tokens]).toString(), /passed/);
+});
+
+test('--source: a role passed to the shared Dialog or ConfirmAction is its prop, not a local dialog', async () => {
+  const dir = app(independentPage());
+  mkdirSync(join(dir, 'src'));
+  writeFileSync(join(dir, 'src', 'Shared.jsx'), [
+    'export const A = ({ t }) => <Dialog id="c" open role="alertdialog" title={t} attrs={{ "data-kind": "x" }}>x</Dialog>;',
+    'export const B = () => <ConfirmAction open title="Revoke?" role="alertdialog" onConfirm={() => {}} />;',
+  ].join('\n'));
+  assert.deepEqual(await checkIndependent(dir, { source: [join(dir, 'src')] }), []);
+  // The same role on an element of the product's own is still a local dialog.
+  writeFileSync(join(dir, 'src', 'Local.jsx'), 'export const C = () => <div role="alertdialog" aria-label="Withdraw">x</div>;');
+  const failures = await checkIndependent(dir, { source: [join(dir, 'src')] });
+  assert.equal(failures.length, 1, failures.join('\n'));
+  assert.match(failures[0], /Local\.jsx:1: \[local-dialog\]/);
+});

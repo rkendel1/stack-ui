@@ -90,6 +90,7 @@ export const FIXTURES = [
   ['TextField', { id: 'variable-name', name: 'name', label: 'Name', value: 'DATABASE_URL', pattern: '[A-Z][A-Z0-9_]*', error: 'Use capital letters, digits and underscores.', onChange: true }],
   ['TextField', { name: 'payload', label: 'Payload JSON', multiline: true, rows: 3, value: '{}' }],
   ['TextField', { name: 'size', label: 'Size in bytes', type: 'number', min: 0, readOnly: true, value: 12 }],
+  ['TextField', { name: 'due', label: 'Due date', type: 'date', min: '2026-01-01', value: '2027-01-15', onChange: true }],
   ['Select', { name: 'environment', label: 'Environment', value: 'staging', options: ['production', 'staging', { value: 'development', label: 'Development', disabled: true }] }],
   ['Select', { id: 'priority', name: 'priority', label: 'Priority', hint: 'Urgent interrupts.', options: ['low', 'normal'], onChange: true, disabled: true }],
   ['Form', { label: 'Create API key', submitLabel: 'Create API key', onSubmit: true, children: [{ t: 'p', a: {}, c: ['Fields'] }] }],
