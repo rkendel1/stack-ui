@@ -117,6 +117,9 @@ const SOURCE = {
   'collab.session.status': ['planned', 'active', 'completed'],
   'collab.decision.status': ['proposed', 'accepted', 'rejected', 'superseded'],
   'collab.commitment.status': ['open', 'in_progress', 'blocked', 'completed', 'cancelled'],
+  // collab-space: shared/crossproduct.ts SOURCE_STANDINGS; feltkit/promotions.ts consumers.stale
+  'collab.source.standing': ['current', 'changed', 'retired', 'inaccessible', 'unavailable'],
+  'collab.consumer.state': ['current', 'stale'],
 };
 
 for (const [field, values] of Object.entries(SOURCE)) {
@@ -334,6 +337,17 @@ test('EVE: conflict is not failure, unknown is never positive, and nothing is po
     'orgeve.decision.outcome=allow', 'orgeve.grant.status=authorized', 'orgeve.invocation.status=succeeded',
     'orgeve.knowledge.lifecycle=accepted', 'orgeve.memory.status=active', 'orgeve.provider.health=ok', 'orgeve.run.status=completed',
   ]);
+});
+
+test('Collab Space: a refused or silent source is not a failure, and not the same thing', () => {
+  const tone = (field, value) => resolve(field, value).tone;
+  assert.equal(tone('collab.source.standing', 'current'), 'positive');
+  assert.equal(tone('collab.source.standing', 'changed'), 'attention');
+  assert.equal(tone('collab.source.standing', 'inaccessible'), 'attention');
+  assert.equal(tone('collab.source.standing', 'unavailable'), 'unknown');
+  assert.equal(tone('collab.source.standing', 'retired'), 'neutral');
+  assert.notEqual(resolve('collab.source.standing', 'inaccessible').label, resolve('collab.source.standing', 'unavailable').label);
+  assert.equal(tone('collab.consumer.state', 'stale'), 'attention');
 });
 
 test('Collab Space: a proposal is not a decision, a blocked commitment needs a person, ends are history', () => {

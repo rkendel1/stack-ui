@@ -108,6 +108,8 @@ searchable picker, a budget meter and a schema-driven input form (one product ea
 - Collab Space state mappings `collab.session.status`, `collab.decision.status`, `collab.commitment.status`
   (D44, awaiting owner confirmation).
 - `conformance.mjs --independent <id>` for applications outside the portfolio, with rule `family-claim` (D45).
+- Collab Space cross-product mappings `collab.source.standing` and `collab.consumer.state` (D46, awaiting owner
+  confirmation).
 
 **Fixed**
 - React: hyphenated SVG attributes are camel-cased (no `stroke-width` warning from the Shell sidebar toggle).
