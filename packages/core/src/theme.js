@@ -71,3 +71,32 @@ export function setThemePreference(preference, scope, root) {
 /// THEME_STORAGE_KEY, sets only data-stack-theme, and fails closed to the
 /// system theme.
 export const THEME_INIT_SCRIPT = `(function(){try{var v=window.localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(v==="light"||v==="dark")document.documentElement.setAttribute("data-stack-theme",v);}catch(e){}})();`;
+
+// The sidebar preference (0.13.0, D48): whether the person keeps the wide-screen
+// sidebar collapsed. A presentation preference like the theme, stored the same
+// way (per origin, every access wrapped), and the only other value kept.
+export const SIDEBAR_STORAGE_KEY = 'stack-ui.sidebar';
+
+/// `true` (collapsed), `false` (expanded) or `null` when nothing is stored or it cannot be read.
+export function readSidebarPreference(scope) {
+  const storage = storageOf(scope || globalThis);
+  if (!storage) return null;
+  try {
+    const value = storage.getItem(SIDEBAR_STORAGE_KEY);
+    return value === 'collapsed' ? true : value === 'expanded' ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+/// Remembers whether the sidebar is collapsed. Returns whether it was stored.
+export function storeSidebarPreference(collapsed, scope) {
+  const storage = storageOf(scope || globalThis);
+  if (!storage) return false;
+  try {
+    storage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? 'collapsed' : 'expanded');
+    return true;
+  } catch {
+    return false;
+  }
+}

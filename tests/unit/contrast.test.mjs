@@ -42,6 +42,12 @@ for (const intent of ['primary', 'secondary', 'danger']) {
   for (const s of ['bg', 'bg-hover', 'bg-active']) pairs.push([`color-action-${intent}-fg`, `color-action-${intent}-${s}`, 4.5]);
 }
 pairs.push(['color-text-on-accent', 'color-action-primary-bg', 4.5]);
+// Shell navigation (0.13.0): rows hover and select on neutral surfaces, with body and muted text on them;
+// the current-page indicator (primary action colour) is a non-text mark on the sidebar.
+for (const bg of ['color-bg-hover', 'color-bg-selected']) {
+  for (const text of ['color-text-default', 'color-text-muted']) pairs.push([text, bg, 4.5]);
+  pairs.push(['focus-ring-color', bg, 3]);
+}
 // Primary and danger buttons must stand apart from the surface they sit on (non-text, 3:1).
 for (const bg of ['color-bg-canvas', 'color-bg-surface']) {
   pairs.push(['color-action-primary-bg', bg, 3], ['color-action-danger-bg', bg, 3]);
@@ -62,7 +68,7 @@ for (const theme of ['light', 'dark']) {
 }
 
 test('the pair list covers every declared pair', () => {
-  assert.equal(pairs.length, 117, 'update this count when pairs are added or removed');
+  assert.equal(pairs.length, 123, 'update this count when pairs are added or removed');
 });
 
 test('the light-only stylesheet carries no dark values and no colour scheme', async () => {

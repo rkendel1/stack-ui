@@ -4,15 +4,24 @@
 // framework-free pages. No build step: plain ES modules over React.createElement.
 // 'use client' lets React Server Components frameworks (Next.js) import it
 // from server components: the components still render on the server.
-import { cloneElement, createElement, Fragment, isValidElement, useEffect, useRef, useState } from 'react';
+import { cloneElement, createElement, Fragment, isValidElement, useEffect, useRef, useState, version as reactVersion } from 'react';
 import { COMPONENTS, isTree } from '@stack-ui/core/view';
 import { CHARTS } from '@stack-ui/core/charts';
+import { readSidebarPreference, storeSidebarPreference } from '@stack-ui/core/theme';
 
+const REACT_19 = Number.parseInt(String(reactVersion), 10) >= 19;
 const RENAMED = {
   class: 'className', for: 'htmlFor', datetime: 'dateTime', tabindex: 'tabIndex',
   readonly: 'readOnly', autocomplete: 'autoComplete', inputmode: 'inputMode', maxlength: 'maxLength',
   minlength: 'minLength', spellcheck: 'spellCheck',
+  // React 19 knows `popoverTarget`; React 18 does not and warns about the camelCase name, but passes the
+  // lowercase attribute through. HTML attribute names are case-insensitive, so the DOM is the same.
+  ...(REACT_19 ? { popovertarget: 'popoverTarget' } : {}),
 };
+/// A view tree's inline style is CSS text (the Shell's brand colours, custom properties only);
+/// React takes an object. Custom property names keep their spelling.
+const styleObject = (text) => Object.fromEntries(String(text).split(';').map((rule) => rule.trim()).filter(Boolean)
+  .map((rule) => { const at = rule.indexOf(':'); const name = rule.slice(0, at).trim(); return [name.startsWith('--') ? name : name.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), rule.slice(at + 1).trim()]; }));
 /// React names SVG presentation attributes in camelCase (`stroke-width` → `strokeWidth`) and
 /// warns about the hyphenated form; aria-* and data-* keep their hyphens. The rendered DOM is
 /// the same either way: React writes `strokeWidth` back as `stroke-width`.
@@ -33,7 +42,8 @@ export function toReact(value, key) {
     const props = identity === undefined ? {} : { key: identity };
     for (const [name, attr] of Object.entries(value.a)) {
       if (attr === null || attr === undefined || attr === false) continue;
-      props[reactName(name)] = attr;
+      // React 18 does not know `inert` and drops a boolean; an empty string writes the attribute.
+      props[reactName(name)] = name === 'style' ? styleObject(attr) : (name === 'inert' && !REACT_19 ? '' : attr);
     }
     const control = value.t === 'input' || value.t === 'select' || value.t === 'textarea';
     for (const [event, handler] of Object.entries(value.on || {})) {
@@ -95,6 +105,7 @@ export const DataTable = bind('DataTable');
 export const FilterBar = bind('FilterBar');
 export const Pagination = bind('Pagination');
 export const Shell = bind('Shell');
+export const Icon = bind('Icon');
 export const TextField = bind('TextField');
 export const Select = bind('Select');
 export const Form = bind('Form');
@@ -206,12 +217,47 @@ export function ConfirmAction(props) {
   })), { ref });
 }
 ConfirmAction.displayName = 'StackConfirmAction';
+/// The state the Shell leaves to its product, kept for a product that does not
+/// want to: the narrow drawer, the wide sidebar (remembered across visits unless
+/// `remember: false`) and expanded navigation groups. Spread it into Shell:
+///   const shell = useShellState();  <Shell {...shell} product={…} navigation={…} />
+/// The stored preference is read after mount, so server and client render alike.
+export function useShellState(options) {
+  const remember = !(options && options.remember === false);
+  const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(Boolean(options && options.defaultSidebarCollapsed));
+  const [groups, setGroups] = useState({});
+  useEffect(() => {
+    if (!remember) return;
+    const stored = readSidebarPreference();
+    if (stored !== null) setCollapsed(stored);
+  }, [remember]);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const wide = window.matchMedia('(min-width: 768px)');
+    const onWide = () => { if (wide.matches) setOpen(false); };
+    wide.addEventListener('change', onWide);
+    return () => wide.removeEventListener('change', onWide);
+  }, []);
+  return {
+    narrowNavigation: 'menu',
+    navigationOpen: open,
+    onNavigationToggle: (value) => setOpen(Boolean(value)),
+    sidebarCollapsed: collapsed,
+    onSidebarToggle: (value) => { setCollapsed(Boolean(value)); if (remember) storeSidebarPreference(Boolean(value)); },
+    expandedGroups: groups,
+    onGroupToggle: (id, expanded) => setGroups((prev) => ({ ...prev, [id]: Boolean(expanded) })),
+  };
+}
+
 export {
   readThemePreference, storeThemePreference, applyThemePreference, initThemePreference, setThemePreference,
   THEME_PREFERENCES, THEME_STORAGE_KEY, THEME_INIT_SCRIPT,
+  readSidebarPreference, storeSidebarPreference, SIDEBAR_STORAGE_KEY,
 } from '@stack-ui/core/theme';
 export { PORTFOLIO, portfolioProduct } from '@stack-ui/core/brand';
+export { ICON_NAMES } from '@stack-ui/core/view';
 
 export { resolve, verification, verificationOf, freshnessOf, capability, humanize, TONES, GLYPHS } from '@stack-ui/core/states';
-export { focusMain, openDialog, confirmAction, formDialog, mountChart } from '@stack-ui/core/dom';
+export { focusMain, openDialog, confirmAction, formDialog, mountChart, mountShell } from '@stack-ui/core/dom';
 export { formatChartValue, niceTicks, CHART_PALETTE_SIZE } from '@stack-ui/core/charts';

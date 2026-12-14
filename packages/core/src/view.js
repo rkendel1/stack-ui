@@ -497,42 +497,169 @@ export const THEME_OPTIONS = Object.freeze([
   { value: 'dark', label: 'Dark theme' },
 ]);
 
-/// The page frame every Stack product renders in its own build: product mark,
-/// product context, search and account slots, theme preference, this
-/// product's navigation, links out to other Stack products, and the main
-/// landmark. It renders exactly what it is given: no data, no network, no
-/// authorization.
+// Stroke icons on a 20-unit grid, drawn in currentColor so they follow text,
+// state of the control and theme. Navigation and account items name one
+// (`icon: 'home'`) or pass their own SVG.
+const ICON_SHAPES = {
+  home: [['path', { d: 'M3.5 9.25 10 3.75l6.5 5.5v7h-4.25V12.5h-4.5v4.25H3.5z' }]],
+  dashboard: [['rect', { x: '3.25', y: '3.25', width: '5.5', height: '5.5', rx: '1.25' }], ['rect', { x: '11.25', y: '3.25', width: '5.5', height: '5.5', rx: '1.25' }], ['rect', { x: '3.25', y: '11.25', width: '5.5', height: '5.5', rx: '1.25' }], ['rect', { x: '11.25', y: '11.25', width: '5.5', height: '5.5', rx: '1.25' }]],
+  list: [['path', { d: 'M7.5 5.5h9M7.5 10h9M7.5 14.5h9M3.75 5.5h.5M3.75 10h.5M3.75 14.5h.5' }]],
+  folder: [['path', { d: 'M2.75 5.75a1 1 0 0 1 1-1h3.6l1.6 1.75h7.3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3.75a1 1 0 0 1-1-1z' }]],
+  box: [['path', { d: 'M10 2.75 16.75 6.5v7L10 17.25 3.25 13.5v-7zM3.25 6.5 10 10.25l6.75-3.75M10 10.25v7' }]],
+  database: [['ellipse', { cx: '10', cy: '5', rx: '6', ry: '2.25' }], ['path', { d: 'M4 5v10c0 1.24 2.69 2.25 6 2.25s6-1.01 6-2.25V5M4 10c0 1.24 2.69 2.25 6 2.25s6-1.01 6-2.25' }]],
+  server: [['rect', { x: '3', y: '3.5', width: '14', height: '5.5', rx: '1.25' }], ['rect', { x: '3', y: '11', width: '14', height: '5.5', rx: '1.25' }], ['path', { d: 'M6 6.25h.5M6 13.75h.5' }]],
+  globe: [['circle', { cx: '10', cy: '10', r: '7' }], ['path', { d: 'M3 10h14M10 3c1.9 2.1 2.85 4.45 2.85 7S11.9 14.9 10 17c-1.9-2.1-2.85-4.45-2.85-7S8.1 5.1 10 3' }]],
+  chart: [['path', { d: 'M3.5 3.5v13h13M7 13.5v-3M10.5 13.5V7M14 13.5V9' }]],
+  activity: [['path', { d: 'M2.75 10h3l2-5.25 4 10.5 2-5.25h3.5' }]],
+  users: [['circle', { cx: '7.5', cy: '7', r: '2.75' }], ['path', { d: 'M2.75 16c.5-2.6 2.4-4 4.75-4s4.25 1.4 4.75 4M13 4.6a2.5 2.5 0 0 1 0 4.8M14 12.2c1.6.35 2.8 1.6 3.25 3.8' }]],
+  user: [['circle', { cx: '10', cy: '7', r: '3.25' }], ['path', { d: 'M3.75 16.5c.7-3 3.2-4.75 6.25-4.75s5.55 1.75 6.25 4.75' }]],
+  key: [['circle', { cx: '7', cy: '13', r: '3.25' }], ['path', { d: 'M9.3 10.7 16.25 3.75M13.5 6.5l2 2M11.75 8.25l1.5 1.5' }]],
+  shield: [['path', { d: 'M10 2.75 16 5v4.5c0 3.7-2.5 6.5-6 7.75C6.5 16 4 13.2 4 9.5V5z' }]],
+  settings: [['path', { d: 'M3.5 6h6M13.5 6h3M3.5 14h3M10.5 14h6' }], ['circle', { cx: '11.5', cy: '6', r: '2' }], ['circle', { cx: '8.5', cy: '14', r: '2' }]],
+  bell: [['path', { d: 'M5.5 8.5a4.5 4.5 0 0 1 9 0c0 4 1.75 5.5 1.75 5.5H3.75S5.5 12.5 5.5 8.5M8.25 16.5a1.9 1.9 0 0 0 3.5 0' }]],
+  search: [['circle', { cx: '9', cy: '9', r: '5' }], ['path', { d: 'm12.75 12.75 3.75 3.75' }]],
+  help: [['circle', { cx: '10', cy: '10', r: '7' }], ['path', { d: 'M8 8a2 2 0 1 1 2.75 1.85c-.5.2-.75.6-.75 1.15v.5M10 13.75v.5' }]],
+  file: [['path', { d: 'M5 2.75h6.5l3.75 3.75v10.75H5zM11.25 2.75v4h4' }]],
+  layers: [['path', { d: 'M10 3 17 6.75 10 10.5 3 6.75zM3 10.25 10 14l7-3.75M3 13.75l7 3.75 7-3.75' }]],
+  bolt: [['path', { d: 'M11 2.75 4.75 11h5l-1 6.25L15.25 9h-5z' }]],
+  message: [['path', { d: 'M3.25 4.75h13.5v9H8l-3.75 2.75v-2.75h-1z' }]],
+  calendar: [['rect', { x: '3', y: '4.25', width: '14', height: '12.5', rx: '1.5' }], ['path', { d: 'M3 8.25h14M7 2.75v3M13 2.75v3' }]],
+  plug: [['path', { d: 'M7 2.75v3.5M13 2.75v3.5M5 6.25h10v3a5 5 0 0 1-10 0zM10 14.25v3' }]],
+  code: [['path', { d: 'm7 6-4 4 4 4M13 6l4 4-4 4' }]],
+  check: [['path', { d: 'm4 10.5 3.75 3.75L16 6' }]],
+  'sign-out': [['path', { d: 'M8 3.75H4.5v12.5H8M12 6.5l3.5 3.5-3.5 3.5M15.5 10H8' }]],
+  'chevron-right': [['path', { d: 'm7.5 5 5 5-5 5' }]],
+  'chevron-down': [['path', { d: 'm5 7.5 5 5 5-5' }]],
+  menu: [['path', { d: 'M3.5 5.5h13M3.5 10h13M3.5 14.5h13' }]],
+  close: [['path', { d: 'm5 5 10 10M15 5 5 15' }]],
+  sidebar: [['rect', { x: '2.75', y: '3.75', width: '14.5', height: '12.5', rx: '2' }], ['path', { d: 'M8 3.75v12.5' }]],
+};
+export const ICON_NAMES = Object.freeze(Object.keys(ICON_SHAPES));
+
+/// A named stroke icon (ICON_NAMES). Decorative unless `label` is given, in
+/// which case it is an image with that name.
+export function Icon(props) {
+  const shapes = ICON_SHAPES[props.name];
+  if (!shapes) throw new TypeError(`Icon: unknown icon ${String(props.name)}; expected one of ${ICON_NAMES.join(', ')}`);
+  const labelled = present(props.label);
+  return node('svg', {
+    class: cx('stack-icon', props.className), xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 20 20', focusable: 'false',
+    fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+    ...(labelled ? { role: 'img', 'aria-label': props.label } : { 'aria-hidden': 'true' }),
+    ...passthrough(props.attrs),
+  }, shapes.map(([tag, attrs]) => node(tag, attrs)));
+}
+
+// A navigation or menu item's icon: a name, the product's own SVG (a tree, a
+// DOM node or a React element), or, with none, the label's first letter so a
+// collapsed sidebar still shows something to aim at.
+const shellIcon = (icon, label) => {
+  if (typeof icon === 'string' && ICON_SHAPES[icon]) return node('span', { class: 'stack-shell__icon', 'aria-hidden': 'true' }, Icon({ name: icon }));
+  if (icon && typeof icon === 'object') return node('span', { class: 'stack-shell__icon', 'aria-hidden': 'true' }, icon);
+  const letter = typeof label === 'string' ? label.trim().charAt(0).toUpperCase() : '';
+  return node('span', { class: 'stack-shell__icon stack-shell__icon--letter', 'aria-hidden': 'true' }, letter || '•');
+};
+
+// Up to two initials from a display name, for an avatar without a picture.
+const initialsOf = (user) => {
+  if (present(user.initials)) return String(user.initials).slice(0, 2);
+  const words = String(user.name || '').trim().split(/\s+/).filter(Boolean);
+  return words.length ? (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase() : '?';
+};
+const avatarOf = (user, size) => node('span', { class: cx('stack-shell__avatar', size ? `stack-shell__avatar--${size}` : null), 'aria-hidden': 'true' },
+  present(user.avatar) ? node('img', { class: 'stack-shell__avatar-image', src: user.avatar, alt: '' }) : initialsOf(user));
+
+// Brand colours a product may give: hex only (#rgb or #rrggbb), so the value is
+// always a colour and never other CSS. Text on it is whichever of white or ink
+// contrasts more, so a product cannot pick an unreadable pair.
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const accentInk = (hex) => {
+  const full = hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex;
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(full.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (1.05 / (lum + 0.05)) >= ((lum + 0.05) / (0.011 + 0.05)) ? '#ffffff' : '#0b1020';
+};
+const accentStyle = (accent) => {
+  if (!accent) return null;
+  const light = typeof accent === 'string' ? accent : accent.light;
+  const dark = typeof accent === 'string' ? accent : (accent.dark || accent.light);
+  if (!HEX.test(light || '') || !HEX.test(dark || '')) throw new TypeError('Shell: product.accent must be a hex colour, or { light, dark } hex colours');
+  // Written as React serializes a style object, so every renderer produces the same attribute.
+  return `--stack-shell-accent-light:${light};--stack-shell-accent-light-fg:${accentInk(light)};--stack-shell-accent-dark:${dark};--stack-shell-accent-dark-fg:${accentInk(dark)}`;
+};
+
+const plainClick = (event) => !(event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+const FOCUSABLE = 'a[href], button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+// Focus after the product has re-rendered (a dom.js product rebuilds at once;
+// React commits after the event), looking the element up again by id.
+const focusLater = (doc, id) => {
+  const view = doc && doc.defaultView;
+  if (!view) return;
+  view.setTimeout(() => {
+    const target = doc.getElementById(id);
+    if (target && typeof target.focus === 'function') target.focus();
+  }, 0);
+};
+
+/// The application frame every Boundry product renders in its own build. The
+/// bar holds identity: the product's brand, product-owned context, search and
+/// global actions, and one account menu with the signed-in person, their role,
+/// account links and the theme. The sidebar holds this product's navigation,
+/// grouped and optionally nested; it collapses to an icon rail on wide screens
+/// and becomes a drawer behind a menu button on narrow ones. Every piece of
+/// state (open, collapsed, expanded groups) is the product's, passed in, as
+/// with Tabs and Dialog; `mountShell` (dom.js) and `useShellState` (React)
+/// keep it for products that do not want to. It renders exactly what it is
+/// given: no data, no network, no authorization.
 export function Shell(props) {
   const product = props.product || {};
+  const mainId = idPart(props.mainId || 'stack-main');
   // A product with client-side routing takes ordinary clicks itself; a click
   // with a modifier (new tab, new window) stays a normal link.
   const navigate = (href) => (props.onNavigate ? {
     click: (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!plainClick(event)) return;
       event.preventDefault();
       props.onNavigate(href);
     },
   } : undefined);
-  const mainId = idPart(props.mainId || 'stack-main');
-  // Narrow screens: the navigation is a scrolling strip (the default), or,
-  // when a product opts in with `narrowNavigation: 'menu'` and owns the open
-  // state (`navigationOpen`, `onNavigationToggle`), a menu behind a button in
-  // the bar. Without the toggle there is no way to open it, so it stays a strip.
-  const menu = props.narrowNavigation === 'menu' && typeof props.onNavigationToggle === 'function';
-  const open = menu && Boolean(props.navigationOpen);
   const navId = `${mainId}-nav`;
   const menuButtonId = `${mainId}-menu-button`;
-  // Wide screens: the sidebar collapses when the product owns the state
-  // (`sidebarCollapsed`, `onSidebarToggle`), as with the narrow menu. The page
-  // takes the whole width; the bar's button brings the sidebar back.
+  const closeId = `${mainId}-nav-close`;
+  // Narrow screens: the navigation is a scrolling strip (the default, D37), or,
+  // when a product opts in with `narrowNavigation: 'menu'` and owns the open
+  // state (`navigationOpen`, `onNavigationToggle`), a drawer behind a menu button.
+  // Without the toggle nothing could open it, so it stays a strip.
+  // `useShellState` and `mountShell` opt in.
+  const menu = props.narrowNavigation === 'menu' && typeof props.onNavigationToggle === 'function';
+  const open = menu && Boolean(props.navigationOpen);
+  // Wide screens: with `onSidebarToggle` the sidebar collapses, to an icon rail
+  // by default (every destination stays one click away) or, with
+  // `sidebarCollapse: 'hide'`, out of view.
   const collapsible = typeof props.onSidebarToggle === 'function';
   const collapsed = collapsible && Boolean(props.sidebarCollapsed);
+  const rail = collapsible && props.sidebarCollapse !== 'hide';
   const sidebarLabel = props.sidebarLabel || 'sidebar';
-  const closeMenu = (event) => {
-    props.onNavigationToggle(false);
-    const button = event.currentTarget.ownerDocument.getElementById(menuButtonId);
-    if (button) button.focus();
+  const toggleGroups = typeof props.onGroupToggle === 'function';
+  const doc = (event) => event.currentTarget.ownerDocument;
+  const setOpen = (value, event, focusId) => {
+    props.onNavigationToggle(value);
+    if (focusId && event) focusLater(doc(event), focusId);
   };
+  // In an open drawer, following a link also closes it, before routing, so
+  // focusMain still lands on the new page.
+  const follow = (href) => {
+    const routed = navigate(href);
+    if (!open) return routed;
+    return {
+      click: (event) => {
+        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) props.onNavigationToggle(false);
+        if (routed) routed.click(event);
+      },
+    };
+  };
+
   const groups = [];
   for (const item of props.navigation || []) {
     const name = item.group || '';
@@ -541,115 +668,249 @@ export function Shell(props) {
     group.items.push(item);
   }
   for (const group of groups) group.items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-  // In an open menu, following a link also closes it.
-  const follow = (href) => {
-    const routed = navigate(href);
-    if (!open) return routed;
-    return {
-      // Close first: the route change then moves focus to the new page.
-      click: (event) => {
-        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) props.onNavigationToggle(false);
-        if (routed) routed.click(event);
-      },
-    };
-  };
-  // A row: the label, an optional second line (`detail`) and trailing value
-  // (`meta`, a count), and an optional `action` beside the link (a button: it
-  // cannot be inside the link). Laid out on a grid whose text column shrinks,
-  // so nothing a row carries can push past the sidebar's edge.
-  const navItem = (item) => node('li', { class: cx('stack-shell__nav-entry', item.action ? 'stack-shell__nav-entry--action' : null) }, !item.action ? navLink(item) : [navLink(item), node('div', { class: 'stack-shell__nav-action' }, item.action)]);
-  const navLink = (item) => (
-    node('a', {
-      class: cx('stack-shell__nav-item', item.className),
-      href: item.href,
-      ...(item.current ? { 'aria-current': 'page' } : {}),
-      ...passthrough(item.attrs),
-    // A plain row keeps its label as the link's own text (unchanged DOM for existing products).
-    }, present(item.detail) || present(item.meta) ? [
+
+  // A destination. A plain row keeps its label as the link's text next to its
+  // icon; `detail` (a second line), `meta` (a count) and `action` (a control
+  // beside the link, never inside it) lay out on a grid whose text column
+  // shrinks, so nothing a row carries can push past the sidebar's edge. In the
+  // collapsed rail the label becomes the row's tooltip; it is always the link's
+  // accessible name.
+  const navLink = (item) => node('a', {
+    class: cx('stack-shell__nav-item', item.className),
+    href: item.href,
+    ...(item.current ? { 'aria-current': 'page' } : {}),
+    ...passthrough(item.attrs),
+  }, [
+    shellIcon(item.icon, item.label),
+    node('span', { class: 'stack-shell__nav-text' }, [
       node('span', { class: 'stack-shell__nav-label' }, item.label),
       present(item.detail) ? node('span', { class: 'stack-shell__nav-detail' }, item.detail) : null,
-      present(item.meta) ? node('span', { class: 'stack-shell__nav-meta' }, item.meta) : null,
-    ] : item.label, follow(item.href)));
+    ]),
+    present(item.meta) ? node('span', { class: 'stack-shell__nav-meta' }, item.meta) : null,
+  ], follow(item.href));
+  const hasCurrent = (item) => Boolean(item.current) || (item.children || []).some(hasCurrent);
+  const expandedOf = (item) => {
+    if (!toggleGroups) return true;
+    const chosen = props.expandedGroups && Object.prototype.hasOwnProperty.call(props.expandedGroups, item.id) ? props.expandedGroups[item.id] : item.expanded;
+    return chosen === undefined ? hasCurrent(item) : Boolean(chosen);
+  };
+  // A parent groups destinations; it is not one itself (put its overview page
+  // first among its children). With `onGroupToggle` it is a disclosure button;
+  // without, its children are always shown and it is a plain label. In the
+  // collapsed rail its children open beside it, on hover and on keyboard focus,
+  // so every destination stays reachable without expanding the sidebar.
+  const navParent = (item) => {
+    const subId = `${mainId}-group-${idPart(item.id || item.label)}`;
+    const expanded = expandedOf(item);
+    const inner = [
+      shellIcon(item.icon, item.label),
+      node('span', { class: 'stack-shell__nav-text' }, node('span', { class: 'stack-shell__nav-label' }, item.label)),
+      toggleGroups ? node('span', { class: 'stack-shell__nav-chevron', 'aria-hidden': 'true' }, Icon({ name: 'chevron-down' })) : null,
+    ];
+    const head = toggleGroups
+      ? node('button', {
+        class: cx('stack-shell__nav-item', 'stack-shell__nav-parent', item.className), type: 'button', id: `${subId}-toggle`,
+        'aria-expanded': expanded ? 'true' : 'false', 'aria-controls': subId, ...passthrough(item.attrs),
+      }, inner, {
+        click: () => {
+          // In the rail the parent opens the sidebar on that group: the deliberate way to see it all.
+          if (collapsed && rail) { props.onSidebarToggle(false); props.onGroupToggle(item.id, true); } else props.onGroupToggle(item.id, !expanded);
+        },
+      })
+      : node('span', { class: cx('stack-shell__nav-item', 'stack-shell__nav-parent', item.className), ...passthrough(item.attrs) }, inner);
+    return node('li', { class: cx('stack-shell__nav-entry', 'stack-shell__nav-entry--parent', expanded ? 'stack-shell__nav-entry--expanded' : null, hasCurrent(item) ? 'stack-shell__nav-entry--current' : null) }, [
+      head,
+      node('div', { class: 'stack-shell__nav-flyout', id: subId, ...(expanded || (collapsed && rail) ? {} : { hidden: true }) }, [
+        node('span', { class: 'stack-shell__nav-flyout-title', 'aria-hidden': 'true' }, item.label),
+        node('ul', { class: 'stack-shell__nav-sublist' }, item.children.map(navItem)),
+      ]),
+    ]);
+  };
+  const navItem = (item) => {
+    if (Array.isArray(item.children) && item.children.length) return navParent(item);
+    return node('li', { class: cx('stack-shell__nav-entry', item.action ? 'stack-shell__nav-entry--action' : null) },
+      !item.action ? navLink(item) : [navLink(item), node('div', { class: 'stack-shell__nav-action' }, item.action)]);
+  };
+
+  // Brand: the product's logo (light and optional dark variant), an optional
+  // compact icon for narrow screens and the rail, or the text mark; then the
+  // name. A wordmark logo already says the name, so the name stays only as the
+  // link's accessible name.
+  const logo = product.logo && present(product.logo.src) ? product.logo : null;
+  const compact = product.icon && present(product.icon.src) ? product.icon : null;
+  const image = (src, cls) => node('img', { class: cls, src, alt: '', ...(logo && logo.height ? { height: String(logo.height) } : {}) });
+  const brand = [
+    logo ? node('span', { class: cx('stack-shell__logo', compact ? 'stack-shell__logo--has-icon' : null, present(logo.srcDark) ? 'stack-shell__logo--themed' : null) }, [
+      image(logo.src, 'stack-shell__logo-image stack-shell__logo-image--light'),
+      present(logo.srcDark) ? image(logo.srcDark, 'stack-shell__logo-image stack-shell__logo-image--dark') : null,
+    ]) : null,
+    compact ? node('span', { class: cx('stack-shell__logo-icon', logo ? null : 'stack-shell__logo-icon--always', present(compact.srcDark) ? 'stack-shell__logo--themed' : null) }, [
+      node('img', { class: 'stack-shell__logo-image stack-shell__logo-image--light', src: compact.src, alt: '' }),
+      present(compact.srcDark) ? node('img', { class: 'stack-shell__logo-image stack-shell__logo-image--dark', src: compact.srcDark, alt: '' }) : null,
+    ]) : null,
+    !logo && !compact && present(product.mark) ? node('span', { class: 'stack-shell__mark', 'aria-hidden': 'true' }, product.mark) : null,
+    node('span', { class: cx('stack-shell__product-name', logo && logo.wordmark !== false ? 'stack-visually-hidden' : null) }, product.name || ''),
+  ];
+
+  // The account menu: one control at the end of the bar for everything about
+  // the person and their preferences. It is a native popover: it opens from its
+  // button, closes on Escape or a click outside, and the browser returns focus
+  // to the button, with or without JavaScript.
+  const user = props.user && present(props.user.name) ? props.user : null;
+  const accountItems = Array.isArray(props.accountMenu) ? props.accountMenu : [];
   const theme = props.theme;
   const themeId = `${mainId}-theme`;
-  // A product in the Boundry portfolio lists its siblings by default; a
-  // product passes `otherProducts` to choose (or [] to show none).
-  const others = props.otherProducts
-    || (present(product.id) && portfolioProduct(product.id)
-      ? PORTFOLIO.products.filter((entry) => entry.id !== product.id).map((entry) => ({ name: entry.name, href: entry.href }))
-      : []);
+  const accountId = `${mainId}-account`;
+  const accountMenu = user || accountItems.length || theme;
+  const hidePopover = (event) => {
+    const pop = event.currentTarget.closest('[popover]');
+    if (pop && typeof pop.hidePopover === 'function') { try { pop.hidePopover(); } catch { /* already closed */ } }
+  };
+  const menuItem = (item) => {
+    const inner = [present(item.icon) ? shellIcon(item.icon, item.label) : null, node('span', { class: 'stack-shell__menu-label' }, item.label)];
+    const cls = cx('stack-shell__menu-item', item.danger ? 'stack-shell__menu-item--danger' : null, item.className);
+    return node('li', { class: 'stack-shell__menu-entry' }, present(item.href)
+      ? node('a', { class: cls, href: item.href, ...passthrough(item.attrs) }, inner, {
+        click: (event) => {
+          hidePopover(event);
+          if (props.onNavigate && !item.external && plainClick(event)) { event.preventDefault(); props.onNavigate(item.href); }
+        },
+      })
+      : node('button', { class: cls, type: 'button', ...(item.disabled ? { disabled: true } : {}), ...passthrough(item.attrs) }, inner, {
+        click: (event) => { hidePopover(event); if (typeof item.onSelect === 'function') item.onSelect(event); },
+      }));
+  };
+  const accountLabel = props.accountLabel || (user ? 'Account' : 'Preferences');
+  const account = accountMenu ? [
+    node('button', {
+      class: cx('stack-shell__account-button', user ? null : 'stack-shell__account-button--icon'), type: 'button',
+      id: `${accountId}-button`, popovertarget: accountId, 'aria-haspopup': 'dialog',
+      ...(user ? {} : { title: accountLabel }),
+    }, user ? [
+      avatarOf(user),
+      node('span', { class: 'stack-shell__who' }, [
+        node('span', { class: 'stack-shell__who-name' }, user.name),
+        present(user.role) ? node('span', { class: 'stack-shell__who-role' }, user.role) : null,
+      ]),
+      node('span', { class: 'stack-visually-hidden' }, `, ${accountLabel}`),
+      node('span', { class: 'stack-shell__account-chevron', 'aria-hidden': 'true' }, Icon({ name: 'chevron-down' })),
+    ] : [Icon({ name: 'settings' }), node('span', { class: 'stack-visually-hidden' }, accountLabel)]),
+    node('div', { class: 'stack-shell__account-menu', id: accountId, popover: 'auto', role: 'dialog', 'aria-label': accountLabel }, [
+      user ? node('div', { class: 'stack-shell__identity' }, [
+        avatarOf(user, 'lg'),
+        node('div', { class: 'stack-shell__identity-text' }, [
+          node('p', { class: 'stack-shell__identity-name' }, user.name),
+          present(user.email) ? node('p', { class: 'stack-shell__identity-detail' }, user.email) : null,
+          present(user.role) || present(user.organization) ? node('p', { class: 'stack-shell__identity-role' }, [
+            present(user.role) ? node('span', { class: 'stack-shell__role' }, user.role) : null,
+            present(user.organization) ? node('span', { class: 'stack-shell__organization' }, user.organization) : null,
+          ]) : null,
+        ]),
+      ]) : null,
+      accountItems.length ? node('ul', { class: 'stack-shell__menu-list' }, accountItems.map(menuItem)) : null,
+      theme ? node('div', { class: 'stack-shell__prefs' }, [
+        node('label', { class: 'stack-shell__prefs-label', for: themeId }, 'Theme'),
+        node('select', { class: 'stack-shell__theme', id: themeId, 'data-stack-theme-control': '' },
+          THEME_OPTIONS.map((option) => node('option', {
+            value: option.value, ...(option.value === (theme.preference || 'system') ? { selected: true } : {}),
+          }, option.label)), theme.onChange ? { change: (event) => theme.onChange(event.target.value) } : undefined),
+      ]) : null,
+    ]),
+  ] : null;
+
+  // Other products: only when the product lists them (`otherProducts`). A
+  // person works in capabilities, not in the portfolio's structure, so the
+  // shell no longer lists every sibling by default (D47).
+  const others = Array.isArray(props.otherProducts) ? props.otherProducts : [];
   const family = present(product.id) && portfolioProduct(product.id) && props.family !== false;
+  const accent = accentStyle(product.accent);
+
+  // The drawer traps Tab while open (the page behind it is inert) and Escape closes it.
+  const drawerKeys = open ? {
+    keydown: (event) => {
+      if (event.key === 'Escape') { event.preventDefault(); setOpen(false, event, menuButtonId); return; }
+      if (event.key !== 'Tab') return;
+      const all = Array.from(event.currentTarget.querySelectorAll(FOCUSABLE)).filter((el) => el.getClientRects().length);
+      if (!all.length) return;
+      const first = all[0];
+      const last = all[all.length - 1];
+      const active = doc(event).activeElement;
+      if (event.shiftKey && active === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
+    },
+  } : undefined;
+
   return node('div', {
     class: cx('stack-shell', menu ? 'stack-shell--menu' : null, open ? 'stack-shell--menu-open' : null,
-      collapsible ? 'stack-shell--collapsible' : null, collapsed ? 'stack-shell--collapsed' : null, props.className),
+      collapsible ? 'stack-shell--collapsible' : null, rail ? 'stack-shell--rail' : null, collapsed ? 'stack-shell--collapsed' : null,
+      accent ? 'stack-shell--branded' : null, props.className),
     ...(present(product.id) ? { 'data-stack-product': product.id } : {}),
+    ...(accent ? { style: accent } : {}),
     ...passthrough(props.attrs),
   }, [
     // Focuses the main landmark itself: in a hash-routed product, following
     // `#main` would change the route.
     node('a', { class: 'stack-shell__skip', href: `#${mainId}` }, props.skipLabel || 'Skip to content', { click: skipToMain(mainId) }),
-    node('header', { class: 'stack-shell__bar' }, [
-      collapsible ? node('button', {
-        class: 'stack-shell__sidebar-button', type: 'button',
-        'aria-expanded': collapsed ? 'false' : 'true', 'aria-controls': navId,
-        'aria-label': `${collapsed ? 'Show' : 'Hide'} ${sidebarLabel}`, title: `${collapsed ? 'Show' : 'Hide'} ${sidebarLabel}`,
-      }, node('svg', { class: 'stack-shell__sidebar-icon', xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 20 20', focusable: 'false', 'aria-hidden': 'true' }, [
-        node('rect', { x: '2.75', y: '3.75', width: '14.5', height: '12.5', rx: '2', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5' }),
-        node('rect', { x: '2.75', y: '3.75', width: '5.5', height: '12.5', rx: '2', fill: collapsed ? 'none' : 'currentColor', stroke: 'currentColor', 'stroke-width': '1.5' }),
-      ]), { click: () => props.onSidebarToggle(!collapsed) }) : null,
+    node('header', { class: 'stack-shell__bar', ...(open ? { inert: true } : {}) }, [
       menu ? node('button', {
         class: 'stack-shell__menu-button', type: 'button', id: menuButtonId,
         'aria-expanded': open ? 'true' : 'false', 'aria-controls': navId,
       }, [
-        node('span', { 'aria-hidden': 'true' }, open ? '\u2715' : '\u2630'),
+        Icon({ name: 'menu' }),
         node('span', { class: 'stack-visually-hidden' }, props.menuLabel || 'Menu'),
       ], {
-        click: () => props.onNavigationToggle(!open),
-        // Escape closes the open menu from its button too, not only from inside it.
-        ...(open ? { keydown: (event) => { if (event.key === 'Escape') { event.preventDefault(); props.onNavigationToggle(false); } } } : {}),
+        click: (event) => setOpen(!open, event, open ? null : closeId),
+        // Escape closes the open drawer from its button too, not only from inside it.
+        ...(open ? { keydown: (event) => { if (event.key === 'Escape') { event.preventDefault(); setOpen(false); } } } : {}),
       }) : null,
-      node('a', { class: 'stack-shell__product', href: product.homeHref || '#' }, [
-        present(product.mark) ? node('span', { class: 'stack-shell__mark', 'aria-hidden': 'true' }, product.mark) : null,
-        node('span', { class: 'stack-shell__product-name' }, product.name || ''),
-      ], navigate(product.homeHref || '#')),
+      collapsible ? node('button', {
+        class: 'stack-shell__sidebar-button', type: 'button', id: `${mainId}-sidebar-button`,
+        'aria-expanded': collapsed ? 'false' : 'true', 'aria-controls': navId,
+        'aria-label': `${collapsed ? (rail ? 'Expand' : 'Show') : (rail ? 'Collapse' : 'Hide')} ${sidebarLabel}`,
+        title: `${collapsed ? (rail ? 'Expand' : 'Show') : (rail ? 'Collapse' : 'Hide')} ${sidebarLabel}`,
+      }, Icon({ name: 'sidebar', className: 'stack-shell__sidebar-icon' }), { click: () => props.onSidebarToggle(!collapsed) }) : null,
+      node('a', { class: 'stack-shell__product', href: product.homeHref || '#' }, brand, navigate(product.homeHref || '#')),
       props.context ? node('div', { class: 'stack-shell__context' }, props.context) : null,
       props.search ? node('div', { class: 'stack-shell__search' }, props.search) : null,
       node('div', { class: 'stack-shell__end' }, [
-        theme ? node('div', { class: 'stack-shell__prefs' }, [
-          node('label', { class: 'stack-visually-hidden', for: themeId }, 'Theme'),
-          node('select', { class: 'stack-shell__theme', id: themeId, 'data-stack-theme-control': '' },
-            THEME_OPTIONS.map((option) => node('option', {
-              value: option.value, ...(option.value === (theme.preference || 'system') ? { selected: true } : {}),
-            }, option.label)), theme.onChange ? { change: (event) => theme.onChange(event.target.value) } : undefined),
-        ]) : null,
+        props.actions ? node('div', { class: 'stack-shell__actions' }, props.actions) : null,
         props.account ? node('div', { class: 'stack-shell__account' }, props.account) : null,
-        family ? node('a', { class: 'stack-shell__family', href: PORTFOLIO.company.href }, [
-          BrandMark({ idPrefix: `${mainId}-family-mark` }),
-          node('span', {}, ['A ', PORTFOLIO.company.name, ' product']),
-        ]) : null,
+        account,
       ]),
     ]),
+    menu ? node('div', { class: 'stack-shell__scrim', 'aria-hidden': 'true' }, null, open ? { click: (event) => setOpen(false, event, menuButtonId) } : undefined) : null,
     node('div', { class: 'stack-shell__body' }, [
       node('nav', {
         class: 'stack-shell__nav', 'aria-label': `${product.name || 'Product'} navigation`,
         ...(menu || collapsible ? { id: navId } : {}),
       }, [
-        groups.map((group) => node('div', { class: 'stack-shell__nav-group' }, [
-          present(group.name) ? node('p', { class: 'stack-shell__nav-heading' }, group.name) : null,
-          node('ul', { class: 'stack-shell__nav-list' }, group.items.map(navItem)),
-        ])),
-        present(props.activityHref) ? node('div', { class: 'stack-shell__nav-group stack-shell__activity' },
-          node('ul', { class: 'stack-shell__nav-list' }, navItem({ label: props.activityLabel || 'Activity', href: props.activityHref, current: props.activityCurrent }))) : null,
-        others.length || family ? node('div', { class: 'stack-shell__nav-group stack-shell__switcher' }, [
-          node('p', { class: 'stack-shell__nav-heading' }, props.otherProductsLabel || 'Other Boundry products'),
-          node('ul', { class: 'stack-shell__nav-list' }, [
-            others.map((other) => node('li', { class: 'stack-shell__nav-entry' },
-              node('a', { class: 'stack-shell__nav-item', href: other.href }, other.name))),
-            family ? node('li', { class: 'stack-shell__nav-entry' }, node('a', { class: 'stack-shell__nav-item stack-shell__nav-item--company', href: PORTFOLIO.company.href }, ['About ', PORTFOLIO.company.name])) : null,
-          ]),
+        menu ? node('div', { class: 'stack-shell__drawer-head' }, [
+          node('span', { class: 'stack-shell__drawer-title' }, product.name || ''),
+          node('button', { class: 'stack-shell__drawer-close', type: 'button', id: closeId, 'aria-label': props.closeMenuLabel || 'Close menu' },
+            Icon({ name: 'close' }), { click: (event) => setOpen(false, event, menuButtonId) }),
         ]) : null,
-      ], open ? { keydown: (event) => { if (event.key === 'Escape') { event.preventDefault(); closeMenu(event); } } } : undefined),
-      node('main', { class: 'stack-shell__main', id: mainId, tabindex: '-1', ...passthrough(props.mainAttrs) }, props.children || null),
+        node('div', { class: 'stack-shell__nav-groups' }, [
+          groups.map((group) => node('div', { class: 'stack-shell__nav-group' }, [
+            present(group.name) ? node('p', { class: 'stack-shell__nav-heading' }, group.name) : null,
+            node('ul', { class: 'stack-shell__nav-list' }, group.items.map(navItem)),
+          ])),
+          present(props.activityHref) ? node('div', { class: 'stack-shell__nav-group stack-shell__activity' },
+            node('ul', { class: 'stack-shell__nav-list' }, navItem({ label: props.activityLabel || 'Activity', icon: 'activity', href: props.activityHref, current: props.activityCurrent }))) : null,
+          others.length ? node('div', { class: 'stack-shell__nav-group stack-shell__switcher' }, [
+            node('p', { class: 'stack-shell__nav-heading' }, props.otherProductsLabel || 'Other products'),
+            node('ul', { class: 'stack-shell__nav-list' }, others.map((other) => node('li', { class: 'stack-shell__nav-entry' },
+              node('a', { class: 'stack-shell__nav-item', href: other.href }, [
+                shellIcon(other.icon, other.name),
+                node('span', { class: 'stack-shell__nav-text' }, node('span', { class: 'stack-shell__nav-label' }, other.name)),
+              ])))),
+          ]) : null,
+        ]),
+        // The portfolio relationship, once, quietly, at the foot of the sidebar.
+        family ? node('div', { class: 'stack-shell__nav-foot' }, node('a', { class: 'stack-shell__family', href: PORTFOLIO.company.href }, [
+          node('span', { class: 'stack-shell__icon', 'aria-hidden': 'true' }, BrandMark({ idPrefix: `${mainId}-family-mark` })),
+          node('span', { class: 'stack-shell__nav-label' }, ['A ', PORTFOLIO.company.name, ' product']),
+        ])) : null,
+      ], drawerKeys),
+      node('main', { class: 'stack-shell__main', id: mainId, tabindex: '-1', ...(open ? { inert: true } : {}), ...passthrough(props.mainAttrs) }, props.children || null),
     ]),
   ]);
 }
@@ -1364,7 +1625,7 @@ export function SiteFooter(props) {
 }
 
 export const COMPONENTS = Object.freeze({
-  Breadcrumbs, Tabs, TabPanel, DataTable, FilterBar, Pagination, Shell,
+  Breadcrumbs, Tabs, TabPanel, DataTable, FilterBar, Pagination, Shell, Icon,
   StatusIndicator, VerificationBadge, FreshnessLabel, Unavailable, Loading, EmptyState,
   ErrorPanel, MetadataList, ResourceIdentity, PageHeader, Button,
   TextField, Select, Form, Dialog, ConfirmAction, EvidenceSummary,

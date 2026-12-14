@@ -150,7 +150,7 @@ test('the skip link is the first stop and moves focus to the main landmark witho
 test('exactly one navigation item is the current page', async () => {
   const { context, page } = await open();
   try {
-    const current = await page.$$eval('.stack-shell__nav [aria-current="page"]', (nodes) => nodes.map((n) => n.textContent));
+    const current = await page.$$eval('.stack-shell__nav [aria-current="page"]', (nodes) => nodes.map((n) => n.querySelector('.stack-shell__nav-label').textContent));
     assert.deepEqual(current, ['Environments']);
     assert.equal(await page.getAttribute('.stack-shell__nav', 'aria-label'), 'Compute navigation');
     assert.equal(await page.locator('main').count(), 1);
@@ -167,6 +167,8 @@ test('the theme preference applies at once, persists across reloads, and system 
     assert.equal(await surface(), 'rgb(255, 255, 255)');
     // The control conformance recognises (contract §10): the rendered select itself carries the marker.
     assert.equal(await page.getAttribute('#view-theme', 'data-stack-theme-control'), '');
+    // 0.13.0: the theme control lives in the account menu, opened from the bar.
+    await page.click('#view-account-button');
     await page.selectOption('#view-theme', 'dark');
     assert.equal(await page.getAttribute('html', 'data-stack-theme'), 'dark');
     assert.notEqual(await surface(), 'rgb(255, 255, 255)');
@@ -174,6 +176,7 @@ test('the theme preference applies at once, persists across reloads, and system 
     await page.waitForSelector('.stack-shell');
     assert.equal(await page.getAttribute('html', 'data-stack-theme'), 'dark', 'the choice survives a reload');
     assert.equal(await page.inputValue('#view-theme'), 'dark', 'the control shows the stored choice');
+    await page.click('#view-account-button');
     await page.selectOption('#view-theme', 'system');
     assert.equal(await page.getAttribute('html', 'data-stack-theme'), null);
     assert.equal(await page.evaluate(() => localStorage.getItem('stack-ui.theme')), null);
@@ -192,6 +195,7 @@ test('a page whose storage throws still starts, and the theme control still work
     await page.reload();
     await page.waitForSelector('.stack-shell');
     assert.equal(await page.inputValue('#view-theme'), 'system');
+    await page.click('#view-account-button');
     await page.selectOption('#view-theme', 'light');
     assert.equal(await page.getAttribute('html', 'data-stack-theme'), 'light');
     assert.deepEqual(errors, []);
@@ -289,12 +293,12 @@ test('client-side routing: ordinary clicks are routed, modified clicks stay link
       });
       document.body.append(frame);
     });
-    await page.click('#routed-main >> xpath=preceding::a[text()="Data"][1]');
+    await page.click('a[href="/data?connect=x"]');
     await page.click('.stack-shell__product >> nth=1');
     assert.deepEqual(await page.evaluate(() => window.routed), ['/data?connect=x', '/']);
     assert.equal(new URL(page.url()).pathname, '/', 'routed clicks did not load a page');
     const modified = await page.evaluate(() => {
-      const link = Array.from(document.querySelectorAll('a')).find((a) => a.textContent === 'Data');
+      const link = document.querySelector('a[href="/data?connect=x"]');
       const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true });
       // Read the shell's decision at the document, then stop the browser following the link
       // so the page (and its recorded routes) survive: newer Chromium activates synthetic clicks.

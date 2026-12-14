@@ -68,7 +68,7 @@ const css = [
   block(':root[data-stack-theme="dark"]', { ...tokens.dark, ...brandThemed('dark') }, ['color-scheme: dark;']),
   productBlocks('dark', ':root[data-stack-theme="dark"]'),
   '@media (prefers-reduced-motion: reduce) {',
-  '  :root { --stack-motion-duration-fast: 0ms; --stack-motion-duration-base: 0ms; }',
+  '  :root { --stack-motion-duration-fast: 0ms; --stack-motion-duration-base: 0ms; --stack-motion-duration-slow: 0ms; }',
   '}',
   '',
 ].join('\n');
@@ -80,7 +80,7 @@ const lightOnly = [
   block(':root', { ...tokens.shared, ...tokens.light, ...brandThemed('light') }),
   productBlocks('light'),
   '@media (prefers-reduced-motion: reduce) {',
-  '  :root { --stack-motion-duration-fast: 0ms; --stack-motion-duration-base: 0ms; }',
+  '  :root { --stack-motion-duration-fast: 0ms; --stack-motion-duration-base: 0ms; --stack-motion-duration-slow: 0ms; }',
   '}',
   '',
 ].join('\n');

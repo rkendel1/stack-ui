@@ -19,7 +19,8 @@
     "publish:packages": "node scripts/publish-packages.mjs",
     "test:consumer": "node tests/consumer/run.mjs",
     "showcase": "node examples/charts/build.mjs",
-    "test:conformance": "node --test tests/conformance/*.test.mjs"
+    "test:conformance": "node --test tests/conformance/*.test.mjs",
+    "example:app": "node examples/app/build.mjs"
   },
   "devDependencies": {
     "@stack-ui/core": "workspace:*",
