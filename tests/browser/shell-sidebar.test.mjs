@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { assets } from './harness.mjs';
 
-const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+const PAGE = (mode) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Sidebar test</title>
 <style>${assets.tokens}</style><style>${assets.core}</style><style>body{margin:0}</style>
 <script>${assets.script}</script></head><body><div id="app"></div><script>
@@ -20,7 +20,7 @@ function render() {
   const main = document.createElement('div'); main.textContent = 'Report';
   app.replaceChildren(S.dom.Shell({
     product: { name: 'Radar', homeHref: '#/' }, family: false, mainId: 'main',
-    sidebarCollapsed: window.state.collapsed, onSidebarToggle: (v) => { window.state.collapsed = v; render(); },
+    sidebarCollapse: '${mode}', sidebarCollapsed: window.state.collapsed, onSidebarToggle: (v) => { window.state.collapsed = v; render(); },
     navigation: [
       { id: 'sum', label: 'Summary', detail: 'All competitors, on demand', href: '#/', current: true },
       { id: 'solid', label: 'Solidjs', detail: 'solidjs.com', meta: '32', href: '#/solid', group: 'Competitors' },
@@ -40,9 +40,9 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => browser && browser.close());
 
-async function open(width) {
+async function open(width, mode = 'rail') {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
-  await page.setContent(PAGE);
+  await page.setContent(PAGE(mode));
   await page.waitForSelector('.stack-shell');
   return page;
 }
@@ -66,8 +66,8 @@ test('wide screen: no row, label, count or action extends past the sidebar', asy
   } finally { await page.close(); }
 });
 
-test('the toggle hides the sidebar, the page takes the width, and it comes back', async () => {
-  const page = await open(1280);
+test("sidebarCollapse: 'hide': the toggle hides the sidebar, the page takes the width, and it comes back", async () => {
+  const page = await open(1280, 'hide');
   try {
     const before = await page.evaluate(() => document.querySelector('.stack-shell__main').getBoundingClientRect().width);
     await page.getByRole('button', { name: 'Hide sidebar' }).click();
@@ -78,16 +78,23 @@ test('the toggle hides the sidebar, the page takes the width, and it comes back'
     assert.equal(await show.getAttribute('aria-expanded'), 'false');
     await show.focus();
     await page.keyboard.press('Enter');
-    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.stack-shell__nav')).display), 'block');
+    assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.stack-shell__nav')).display), 'none');
     assert.deepEqual(await escapes(page), []);
   } finally { await page.close(); }
 });
 
-for (const collapsed of [false, true]) {
-  test(`axe: no serious or critical violations (sidebar ${collapsed ? 'hidden' : 'shown'})`, async () => {
-    const page = await open(1280);
+for (const [state, mode] of [['shown', 'rail'], ['hidden', 'hide'], ['a rail', 'rail']]) {
+  test(`axe: no serious or critical violations (sidebar ${state})`, async () => {
+    const page = await open(1280, mode);
     try {
-      if (collapsed) await page.getByRole('button', { name: 'Hide sidebar' }).click();
+      if (state === 'hidden') await page.getByRole('button', { name: 'Hide sidebar' }).click();
+      if (state === 'a rail') {
+        await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+        // With a tooltip and a row's action panel showing.
+        await page.keyboard.press('Tab');
+        await page.focus('a[href="#/rn"]');
+        await page.keyboard.press('Tab');
+      }
       await page.addScriptTag({ content: assets.axe });
       const violations = (await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations))
         .filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')}`);
@@ -95,6 +102,65 @@ for (const collapsed of [false, true]) {
     } finally { await page.close(); }
   });
 }
+
+const rect = (page, selector) => page.$eval(selector, (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; });
+const shown = (page, selector) => page.$eval(selector, (el) => Number(getComputedStyle(el).opacity) > 0.99);
+
+test('the rail (default): collapsed, every destination keeps an icon and stays one click away; labels are tooltips', async () => {
+  const page = await open(1280);
+  try {
+    const before = (await rect(page, '.stack-shell__main')).width;
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await page.waitForTimeout(400);
+    const nav = await rect(page, '.stack-shell__nav');
+    assert.ok(nav.width >= 56 && nav.width <= 64, `rail width ${nav.width}`);
+    assert.ok((await rect(page, '.stack-shell__main')).width > before + 150, 'the page takes the width');
+    // Every link is on screen, inside the rail, with its icon, and is still named by its label.
+    const links = await page.$$eval('.stack-shell__nav a.stack-shell__nav-item', (all) => all.map((a) => {
+      const r = a.getBoundingClientRect(); const nav = a.closest('nav').getBoundingClientRect();
+      return { name: a.querySelector('.stack-shell__nav-label').textContent, inside: r.width > 0 && r.left >= nav.left - 0.5 && r.right <= nav.right + 0.5, icon: Boolean(a.querySelector('.stack-shell__icon')) };
+    }));
+    assert.equal(links.length, 7);
+    assert.ok(links.every((l) => l.inside && l.icon), JSON.stringify(links));
+    assert.equal(await page.getByRole('link', { name: 'Appwrite' }).count(), 1, 'accessible name is the label');
+    // Hover shows the label beside the row; the click still navigates.
+    assert.equal(await shown(page, 'a[href="#/solid"] .stack-shell__nav-text'), false);
+    await page.hover('a[href="#/solid"]');
+    await page.waitForTimeout(250);
+    assert.equal(await shown(page, 'a[href="#/solid"] .stack-shell__nav-text'), true, 'tooltip on hover');
+    const tip = await rect(page, 'a[href="#/solid"] .stack-shell__nav-text');
+    assert.ok(tip.left >= nav.right, 'the tooltip sits beside the rail');
+    // A count stays visible as a badge on the icon.
+    assert.equal(await page.$eval('a[href="#/solid"] .stack-shell__nav-meta', (el) => getComputedStyle(el).position), 'absolute');
+    await page.click('a[href="#/solid"]');
+    assert.equal(await page.evaluate(() => location.hash), '#/solid');
+  } finally { await page.close(); }
+});
+
+test('the rail by keyboard: focus shows the tooltip, and a row action is reachable and shown when focused', async () => {
+  const page = await open(1280);
+  try {
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await page.focus('a[href="#/appwrite"]');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#/rn');
+    await page.waitForTimeout(250);
+    assert.equal(await shown(page, 'a[href="#/rn"] .stack-shell__nav-text'), true, 'tooltip on keyboard focus');
+    await page.keyboard.press('Tab');
+    const focused = await page.evaluate(() => ({ text: document.activeElement.textContent, inAction: Boolean(document.activeElement.closest('.stack-shell__nav-action')) }));
+    assert.deepEqual(focused, { text: 'Track', inAction: true }, 'the row action is the next stop');
+    await page.waitForTimeout(250);
+    assert.ok(await page.evaluate(() => Number(getComputedStyle(document.activeElement.closest('.stack-shell__nav-action')).opacity) > 0.99), 'the action is shown while focused');
+    const box = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return { w: r.width, h: r.height, x: r.left }; });
+    assert.ok(box.w > 0 && box.h > 0 && box.x > 56, `action on screen beside the rail ${JSON.stringify(box)}`);
+    await page.keyboard.press('Enter');
+    // Expanding again by keyboard.
+    await page.focus('#main-sidebar-button');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.getAttribute('#main-sidebar-button', 'aria-label'), 'Collapse sidebar');
+    assert.deepEqual(await escapes(page), []);
+  } finally { await page.close(); }
+});
 
 test('320px: no horizontal page scroll; the toggle is not offered (the narrow strip or menu applies)', async () => {
   const page = await open(320);

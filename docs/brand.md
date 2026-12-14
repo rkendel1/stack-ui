@@ -157,7 +157,7 @@ supplies the frame and the vocabulary of states. Per-product UX direction is in
 | Product website header | Product identity leads; "A Boundry product" links to https://boundry.company | `SiteHeader({ product: { id } })` |
 | Product website footer | "Part of the Boundry family of products", the mark, every portfolio product with the current one marked, a link to boundry.company, "<Product> is a Boundry product" in the legal line | `SiteFooter({ product: { id } })` |
 | Company website | The Boundry mark and name lead; footer lists every product | `SiteHeader()`, `SiteFooter()` without `product` |
-| Authenticated product UI (shell) | "A Boundry product" link in the bar; "Other Boundry products" with every sibling and "About Boundry" in the navigation | `Shell({ product: { id } })` (opt out with `family: false`) |
+| Authenticated product UI (shell) | "A Boundry product" link at the foot of the sidebar (0.13.0, D47). A list of other products only when the product passes `otherProducts` | `Shell({ product: { id } })` (opt out with `family: false`) |
 
 **Links are only to verified destinations.** On 2026-11-01, boundry.company, feltdb.com, getfeltkit.com,
 appboundry.com and authboundry.com resolved and served HTTPS. AppPort has no public site, so it links to

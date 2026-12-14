@@ -55,7 +55,7 @@ and `docs/decisions.md` (D1, D9).
 
 | Category | Tokens (role list) |
 |---|---|
-| Surfaces | `color-bg-canvas`, `color-bg-surface`, `color-bg-raised`, `color-bg-sunken`, `color-bg-overlay`, `color-bg-code` |
+| Surfaces | `color-bg-canvas`, `color-bg-surface`, `color-bg-raised`, `color-bg-sunken`, `color-bg-overlay`, `color-bg-code`; `color-bg-hover`, `color-bg-selected` (0.13.0: row hover and the selected row; text on them keeps 4.5:1) |
 | Text | `color-text-default`, `color-text-muted`, `color-text-subtle`, `color-text-inverse`, `color-text-link`, `color-text-on-accent` |
 | Borders | `color-border-default`, `color-border-strong`, `color-border-subtle` |
 | Focus | `focus-ring-color`, `focus-ring-width` (≥2px), `focus-ring-offset` |
@@ -70,7 +70,7 @@ and `docs/decisions.md` (D1, D9).
 | Borders | `border-width-{thin,thick}` |
 | Elevation | `shadow-{raised,overlay}`, `z-{sticky,dropdown,overlay,toast}` |
 | Breakpoints | `bp-{sm,md,lg,xl}` = 640/768/1024/1280px (JSON + documented media queries; custom properties cannot be used in media queries) |
-| Motion | `motion-duration-{fast,base}`, `motion-ease-standard`; all zeroed under `prefers-reduced-motion: reduce` |
+| Motion | `motion-duration-{fast,base,slow}` (120/180/280ms), `motion-ease-{standard,emphasized,exit}` (slow, emphasized and exit from 0.13.0: panels, drawer, menus); all durations zeroed under `prefers-reduced-motion: reduce` |
 | Marketing type (0.6.0) | `text-{3xl,4xl,display}-{size,line}`, `font-weight-bold`, `letter-spacing-tight`, `space-{16,20,24}`, `size-content-max`, `size-prose-max` |
 | Identity (0.6.0) | `brand-ink`, `brand-accent`, `brand-mark-{start,end}`, `product-accent`, `product-accent-fg` (scoped by `[data-stack-product]`). Identity only, never state (`docs/brand.md` §3) |
 
@@ -183,7 +183,9 @@ component guarantees by construction.
 `ActionMenu`, `Drawer`, `Notification`, `Skeleton`, `List` and `StepList`
 (D26: promoted when two consuming products need them; `ActionMenu` reconsidered and kept
 deferred in 0.11.0, D43). `Checkbox`, `FieldGroup`, `Alert` and `ActivityTimeline` arrived in 0.6.0. The four
-agent-control components (D39) and the richer Shell sidebar (D40) were released in 0.10.0.
+agent-control components (D39) and the richer Shell sidebar (D40) were released in 0.10.0. 0.13.0 (D48) adds
+`Icon` (32 named stroke icons, `aria-hidden` unless given a `label`) and the Shell's identity, account menu,
+icon rail, nested navigation and modal drawer ([shell-0.13-migration.md](shell-0.13-migration.md)).
 
 **Marketing foundation (0.6.0, `docs/brand.md` §7).** These are patterns,
 not templates:
@@ -526,8 +528,8 @@ product" sentence, and, with `--require-header-family`, "A Boundry product" insi
 2. **A main landmark:** a `<main>` element (or `role="main"`).
 3. **The Boundry family link:** an `<a>` whose `href` is `https://boundry.company` (a
    trailing slash is allowed) and whose visible text contains "A Boundry product".
-   `Shell({ product: { id } })` renders it for a portfolio id; `family: false` removes
-   it, and such a page does not conform.
+   `Shell({ product: { id } })` renders it for a portfolio id (from 0.13.0 at the foot of the
+   sidebar, D47); `family: false` removes it, and such a page does not conform.
 
 App mode does not accept `--company`, and `--require-header-family` adds nothing to it.
 

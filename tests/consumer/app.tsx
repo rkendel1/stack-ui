@@ -31,3 +31,23 @@ export function Dashboard() {
 
 export const markup = renderToStaticMarkup(<Dashboard />);
 export const staticHtml = html.LineChart({ title: 'Static', width: 300, series: revenue });
+
+// 0.13.0: the application shell with identity, role, branding, nested navigation and its state hook,
+// imported from the packed packages exactly as a product does.
+import { Shell, useShellState, Icon, mountShell, readSidebarPreference, AgentUpdateComposer } from '@stack-ui/react';
+export function App() {
+  const shell = useShellState();
+  return (
+    <Shell {...shell} mainId="main"
+      product={{ name: 'Consumer', homeHref: '/', icon: { src: '/i.svg' }, accent: '#6d28d9' }}
+      user={{ name: 'Ada Park', role: 'Organization admin' }}
+      accountMenu={[{ id: 'out', label: 'Sign out', icon: 'sign-out', onSelect: () => {} }]}
+      theme={{ preference: 'system', onChange: () => {} }}
+      actions={<Icon name="bolt" label="Agents" />}
+      navigation={[{ id: 'g', label: 'Agents', icon: 'bolt', children: [{ id: 'r', label: 'Running', href: '/r', current: true }] }]}>
+      <AgentUpdateComposer value="" phase="running" controls={{ phase: 'running', onSignal: () => {}, onPause: () => {}, onInterrupt: () => {}, onStop: () => {} }} />
+    </Shell>
+  );
+}
+export const shellMarkup = renderToStaticMarkup(<App />);
+export const shellApis = [typeof mountShell, typeof readSidebarPreference];

@@ -1,4 +1,7 @@
-# Release readiness — 0.6.1 to 0.11.0
+# Release readiness — 0.6.1 to 0.13.0
+
+Status (2026-12-14): **0.12.0 is the `latest` on npm. 0.13.0 is prepared on a branch, not tagged and not
+published** ([0.13.0](#0130-minor)); publishing needs the owner. Earlier status, kept as written:
 
 Status (2026-12-02): **0.10.0 is published on npm** (`latest`; tarballs identical to
 `releases/0.10.0/packages.SHA256SUMS`). **0.11.0 is prepared on a branch, not tagged and not published**: both
@@ -118,6 +121,35 @@ searchable picker, a budget meter and a schema-driven input form (one product ea
 
 **Changed behaviour:** none for existing adopters; no component, class, token or existing mapping changed.
 Versioned 0.12.0 because the new mappings and flag make it minor.
+
+## 0.13.0 (minor)
+
+Migration guide, breaking changes and the product-by-product checklist: [shell-0.13-migration.md](shell-0.13-migration.md).
+
+**New**
+- Shell identity and account menu: `user`, `accountMenu`, `accountLabel`; the theme control moves into the menu
+  (native `popover`). Branding: `product.logo`, `product.icon` (light/dark), `product.accent`. `actions` slot (D48).
+- Icon rail as the default collapsed sidebar, with tooltips and flyouts; nested navigation with disclosure;
+  item icons; current-page indicator (D48).
+- `narrowNavigation: 'menu'` is a modal drawer: scrim, close button, focus trap, `inert` page, Escape (D48).
+- `useShellState()` (React) and `StackUI.dom.mountShell()`; `readSidebarPreference`/`storeSidebarPreference` in
+  `theme.js`.
+- `Icon` and `ICON_NAMES`.
+- Tokens: `color-bg-hover`, `color-bg-selected`, `motion-duration-slow`, `motion-ease-emphasized`,
+  `motion-ease-exit`; radii 6/8/12px; quieter canvas and borders; refined shadows (contrast tests: 123 pairs).
+- Reference application `examples/app` (`pnpm example:app`) with the shell and the agent controls (D39), tested
+  in a real browser (`tests/browser/app.test.mjs`).
+
+**Changed behaviour** (details in the migration guide §2): theme control location; nav link structure;
+`sidebarCollapsed` shows the rail; "Other Boundry products" opt-in and the family link moves to the sidebar
+foot (D47); menu mode is modal; React 19 image preload hints; `product.accent` must be hex.
+
+**Fixed for React 18** (found while preparing this release, before it shipped): the binding writes
+`popovertarget` and `inert=""` under React 18, which knows neither prop. Checked by hand with React 18.3.1; the
+automated suite runs React 19.
+
+**Not changed:** component names, existing class names, token names, state mappings, `SiteHeader`,
+`SiteFooter`, conformance rules. No consuming product has been updated (see the checklist).
 
 ## Decisions needed before npm publishing
 

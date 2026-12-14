@@ -114,7 +114,14 @@ scroll) in `tests/browser/shell-menu.test.mjs`.
 ### 3.1 Inputs a product provides
 
 As built (PR3; `ShellProps` in `@stack-ui/react`, the same props for
-`StackUI.dom.Shell`):
+`StackUI.dom.Shell`). **0.13.0 (D47, D48) adds** `product.logo`, `product.icon`, `product.accent`, `user`,
+`accountMenu`, `accountLabel`, `actions`, `sidebarCollapse: 'rail' | 'hide'` (default rail), nested
+navigation (`icon`, `children`, `expanded`, `expandedGroups`, `onGroupToggle`) and the modal drawer for
+`narrowNavigation: 'menu'`; the theme control moves into the account menu. The full table, breaking changes
+and the consumer checklist are in [shell-0.13-migration.md](shell-0.13-migration.md). Ownership of each
+region: the header carries identity, branding, the account menu and global `actions`; the sidebar is primary
+navigation; the page carries its own contextual navigation (tabs, breadcrumbs); the account menu carries user
+and organization settings. A destination appears in one of these, not two.
 
 ```ts
 interface ShellProps {
@@ -165,8 +172,8 @@ The shell reuses it rather than defining a second registry:
   links with the shell's styles. It continues to link out, never embed.
 - Capability filtering stays where it is: in the contributing product
   (`filterUiContribution`), not in the shell.
-- The `otherProducts` list is static configuration per deployment. Neither
-  PR3 host passes one yet, since no deployment lists its siblings.
+- The `otherProducts` list is static configuration per deployment, and from
+  0.13.0 the only way the list appears (D47).
   Discovering it dynamically via `AppPort/ui/1` is deferred (`docs/decisions.md` D8)
   because FeltDB and AuthBoundry do not publish contributions today and no
   supported cross-product directory exists.

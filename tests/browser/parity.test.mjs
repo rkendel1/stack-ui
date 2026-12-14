@@ -19,7 +19,7 @@ after(async () => browser && browser.close());
 test('every component has at least one fixture', () => {
   const covered = new Set(FIXTURES.map(([name]) => name));
   assert.deepEqual(COMPONENT_NAMES.filter((name) => !covered.has(name)), []);
-  assert.equal(COMPONENT_NAMES.length, 42);
+  assert.equal(COMPONENT_NAMES.length, 43);
 });
 
 for (const [index, [name, props]] of FIXTURES.entries()) {
@@ -29,6 +29,9 @@ for (const [index, [name, props]] of FIXTURES.entries()) {
       const resolved = window.__withHandlers(props, () => {});
       const template = document.createElement('template');
       template.setHTMLUnsafe ? template.setHTMLUnsafe(markup) : (template.innerHTML = markup); // test-only parse of React's output
+      // React 19 emits <link rel="preload" as="image"> resource hints ahead of a component that
+      // renders an <img> (the Shell's logo). They are React's, not the component's DOM.
+      for (const hint of Array.from(template.content.children)) if (hint.matches('link[rel="preload"][as="image"]')) hint.remove();
       const reactNode = template.content.firstElementChild;
       const domNode = window.StackUI.dom[name](resolved);
       return [window.__canon(reactNode), window.__canon(domNode)];

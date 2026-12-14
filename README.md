@@ -31,10 +31,10 @@ is the classic build without it. State mappings cover the Compute
 and FeltDB fields the first adopting screens render, and the AppPort, AuthBoundry, AppBoundry and
 Organizational EVE (`orgeve.*`) fields their screens show (`packages/core/src/states.js`).
 
-**Version.** 0.10.0 is published on npm (`@stack-ui/core`, `@stack-ui/react`, `@stack-ui/tokens`, `latest`),
-and its tarballs match `releases/0.10.0/packages.SHA256SUMS` file for file. This branch prepares **0.11.0**
-(not published): EVE in the portfolio, the `orgeve.*` mappings and the conformance gate
-([docs/release-readiness.md](docs/release-readiness.md#0110-minor)). The EVE control plane's API is
+**Version.** 0.12.0 is published on npm (`@stack-ui/core` `latest`, checked 2026-12-14). This branch prepares **0.13.0** (not tagged, not published):
+the modernized shell, account menu, icon rail, drawer, `Icon` and refined tokens
+([docs/release-readiness.md](docs/release-readiness.md#0130-minor),
+[docs/shell-0.13-migration.md](docs/shell-0.13-migration.md)). The EVE control plane's API is
 [docs/eve-control-plane-api.md](docs/eve-control-plane-api.md).
 
 **Conformance.** `stack-ui-conformance` (in `@stack-ui/core` and the static release) checks a product's

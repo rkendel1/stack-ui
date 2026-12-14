@@ -85,10 +85,14 @@ async function axe(page) {
     .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
 
+// Shown: displayed, not visibility-hidden, with a box on screen (the closed drawer sits off-screen).
 const visible = (page, selector) => page.$eval(selector, (el) => {
   const box = el.getBoundingClientRect();
-  return getComputedStyle(el).display !== 'none' && box.width > 0 && box.height > 0;
+  const style = getComputedStyle(el);
+  return style.display !== 'none' && style.visibility !== 'hidden' && box.width > 0 && box.height > 0 && box.right > 0 && box.left < window.innerWidth;
 });
+// The drawer slides; tests wait for it to settle.
+const settled = (page) => page.waitForTimeout(400);
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 for (const width of [400, 320]) {
@@ -106,11 +110,15 @@ for (const width of [400, 320]) {
         assert.ok((await overflow(page)) <= 0);
 
         await button.click();
-        assert.equal(await page.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded'), 'true');
+        await settled(page);
+        assert.equal(await page.getAttribute('#view-menu-button', 'aria-expanded'), 'true');
+        // The drawer is modal: the bar and the page behind it are inert, focus is inside it.
+        assert.equal(await page.$eval('main', (el) => el.inert), true, 'the page behind the drawer is inert');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'view-nav-close', 'focus moves into the drawer');
         assert.equal(await visible(page, '.stack-shell__nav'), true, 'open: the navigation is shown');
         const links = await page.$$eval('#view-nav a', (all) => all.map((a) => {
           const box = a.getBoundingClientRect();
-          return { label: a.textContent, inside: box.width > 0 && box.left >= 0 && box.right <= window.innerWidth + 1 };
+          return { label: a.querySelector('.stack-shell__nav-label').textContent, inside: box.width > 0 && box.left >= 0 && box.right <= window.innerWidth + 1 };
         }));
         assert.deepEqual(links.map((l) => l.label), ['Chat', 'Today', 'Tasks', 'Projects', 'Settings']);
         assert.ok(links.every((l) => l.inside), 'every link is on screen, stacked, not in a strip');
@@ -125,23 +133,27 @@ for (const width of [400, 320]) {
   }
 }
 
-test('keyboard: Enter on the button opens, Tab reaches the first link, Escape closes and returns focus to the button', async () => {
+test('keyboard: Enter opens the drawer with focus inside, Tab reaches the first link and stays in the drawer, Escape closes and returns focus to the button', async () => {
   const { context, page } = await open();
   try {
     await page.focus('#view-menu-button');
-    await page.evaluate(() => { window.__refocus = 'view-menu-button'; });
     await page.keyboard.press('Enter');
+    await settled(page);
     assert.equal(await page.getAttribute('#view-menu-button', 'aria-expanded'), 'true');
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'view-menu-button');
-    // The bar's other controls come first; tab until the first navigation link.
-    let reached = false;
-    for (let i = 0; i < 8 && !reached; i += 1) {
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'view-nav-close');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.querySelector('.stack-shell__nav-label').textContent), 'Chat', 'Tab reaches the first link');
+    // The decorative icon (here the label's first letter) is hidden from assistive technology.
+    assert.equal(await page.evaluate(() => document.activeElement.querySelector('.stack-shell__icon').getAttribute('aria-hidden')), 'true');
+    // Tab cycles inside the open drawer: it never reaches the inert page behind it.
+    for (let i = 0; i < 12; i += 1) {
       await page.keyboard.press('Tab');
-      reached = await page.evaluate(() => document.activeElement.closest('#view-nav') !== null);
+      assert.ok(await page.evaluate(() => document.activeElement.closest('#view-nav') !== null), 'focus stays in the drawer');
     }
-    assert.ok(reached, 'the open navigation is in the tab order');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Chat');
+    await page.keyboard.press('Shift+Tab');
+    assert.ok(await page.evaluate(() => document.activeElement.closest('#view-nav') !== null));
     await page.keyboard.press('Escape');
+    await settled(page);
     assert.equal(await page.getAttribute('#view-menu-button', 'aria-expanded'), 'false');
     assert.equal(await visible(page, '.stack-shell__nav'), false);
     assert.equal(await page.evaluate(() => document.activeElement.id), 'view-menu-button', 'focus returns to the button');
@@ -151,16 +163,23 @@ test('keyboard: Enter on the button opens, Tab reaches the first link, Escape cl
   }
 });
 
-test('Escape on the menu button closes the open menu', async () => {
+test('the Close button and a tap on the scrim each close the drawer and return focus to the menu button', async () => {
   const { context, page } = await open();
   try {
-    await page.evaluate(() => { window.__refocus = 'view-menu-button'; });
     await page.click('#view-menu-button');
-    assert.equal(await page.getAttribute('#view-menu-button', 'aria-expanded'), 'true');
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'view-menu-button');
-    await page.keyboard.press('Escape');
+    await settled(page);
+    await page.click('#view-nav-close');
+    await settled(page);
     assert.equal(await page.getAttribute('#view-menu-button', 'aria-expanded'), 'false');
     assert.equal(await visible(page, '.stack-shell__nav'), false);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'view-menu-button');
+    await page.click('#view-menu-button');
+    await settled(page);
+    // A tap on the dimmed page beside the drawer.
+    await page.mouse.click(390, 400);
+    await settled(page);
+    assert.equal(await page.getAttribute('#view-menu-button', 'aria-expanded'), 'false');
+    assert.equal(await page.$eval('main', (el) => el.inert), false, 'the page is usable again');
   } finally {
     await context.close();
   }
@@ -186,11 +205,13 @@ test('following a link in the open menu routes, closes the menu and moves focus 
   const { context, page } = await open();
   try {
     await page.click('#view-menu-button');
+    await settled(page);
     await page.click('#view-nav >> text=Tasks');
     assert.equal(await page.evaluate(() => window.state.route), '#/tasks');
     assert.equal(await page.getAttribute('#view-menu-button', 'aria-expanded'), 'false');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'view');
     await page.click('#view-menu-button');
+    await settled(page);
     assert.equal(await page.getAttribute('#view-nav a[aria-current="page"]', 'href'), '#/tasks');
   } finally {
     await context.close();
@@ -216,7 +237,8 @@ test('without opting in, or without a toggle, the narrow navigation stays the sc
   for (const query of ['?mode=strip', '?toggle=none']) {
     const { context, page } = await open({ query });
     try {
-      assert.equal(await page.$('.stack-shell__menu-button'), null, `${query}: no menu button`);
+      // Count, never compare an element handle: a failing assertion would print its whole object graph.
+      assert.equal(await page.locator('.stack-shell__menu-button').count(), 0, `${query}: no menu button`);
       assert.equal(await page.$eval('.stack-shell', (el) => el.className), 'stack-shell');
       assert.equal(await page.$eval('.stack-shell__nav-list', (el) => getComputedStyle(el).display), 'flex', `${query}: the strip`);
       assert.equal(await visible(page, '.stack-shell__nav'), true);

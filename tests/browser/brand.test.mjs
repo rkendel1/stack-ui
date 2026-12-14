@@ -212,28 +212,38 @@ test('checkboxes toggle from the keyboard and by their label, and report a boole
   }
 });
 
-test('the shell of a portfolio product links to Boundry and its siblings, never to itself', async () => {
+test('the shell of a portfolio product carries "A Boundry product" once, at the sidebar foot, and lists siblings only when asked (D47)', async () => {
   const { browser, page } = await openPage();
   try {
     const out = await page.evaluate(() => {
       const shell = window.StackUI.dom.Shell({ product: { id: 'appboundry', name: 'AppBoundry', homeHref: '/' }, navigation: [] });
       document.body.replaceChildren(shell);
+      const family = shell.querySelectorAll('.stack-shell__family');
+      const listed = window.StackUI.dom.Shell({ product: { id: 'appboundry', name: 'AppBoundry', homeHref: '/' }, navigation: [],
+        otherProducts: [{ name: 'FeltDB', href: 'https://feltdb.com' }] });
       return {
         accent: shell.getAttribute('data-stack-product'),
-        family: shell.querySelector('.stack-shell__family').href,
-        others: Array.from(shell.querySelectorAll('.stack-shell__switcher a')).map((a) => a.textContent),
-        none: window.StackUI.dom.Shell({ product: { id: 'appboundry', name: 'AppBoundry', homeHref: '/' }, navigation: [], otherProducts: [], family: false })
-          .querySelector('.stack-shell__switcher'),
+        familyCount: family.length,
+        family: family[0].href,
+        familyText: family[0].textContent,
+        inSidebar: Boolean(family[0].closest('nav.stack-shell__nav .stack-shell__nav-foot')),
+        inBar: Boolean(shell.querySelector('.stack-shell__bar .stack-shell__family')),
+        switcher: shell.querySelector('.stack-shell__switcher'),
+        listed: Array.from(listed.querySelectorAll('.stack-shell__switcher .stack-shell__nav-label')).map((a) => a.textContent),
+        none: window.StackUI.dom.Shell({ product: { id: 'appboundry', name: 'AppBoundry', homeHref: '/' }, navigation: [], family: false })
+          .querySelector('.stack-shell__family'),
         compute: window.StackUI.dom.Shell({ product: { name: 'Compute', homeHref: '/' }, navigation: [] }).querySelector('.stack-shell__family'),
       };
     });
     assert.equal(out.accent, 'appboundry');
+    assert.equal(out.familyCount, 1, 'the relationship appears once');
     assert.equal(out.family, 'https://boundry.company/');
-    assert.ok(!out.others.includes('AppBoundry'));
-    // EVE (0.11.0, D41) is listed in every sibling's family navigation.
-    assert.deepEqual(out.others, ['FeltDB', 'FeltKit', 'AuthBoundry', 'AppPort', 'EVE', 'About Boundry']);
+    assert.equal(out.familyText, 'A Boundry product');
+    assert.ok(out.inSidebar && !out.inBar, 'at the sidebar foot, not in the bar');
+    assert.equal(out.switcher, null, 'no sibling list by default: people work in capabilities, not the portfolio');
+    assert.deepEqual(out.listed, ['FeltDB'], 'a product that wants a switcher lists the products itself');
     assert.equal(out.none, null);
-    assert.equal(out.compute, null, 'a product outside the portfolio is unchanged');
+    assert.equal(out.compute, null, 'a product outside the portfolio carries no family link');
   } finally {
     await browser.close();
   }
@@ -267,7 +277,8 @@ test("a product's bare-element styles cannot reshape the shared header and foote
     assert.equal(out.padding, '0px');
     assert.equal(out.align, 'left');
     assert.equal(out.family, 'block');
-    assert.equal(out.productAlign, 'flex-start');
+    // Chromium 15x serializes align-items: flex-start as flow-start; both are the shared value.
+    assert.ok(['flex-start', 'flow-start'].includes(out.productAlign), out.productAlign);
     assert.equal(out.footerPadding, '0px');
     assert.notEqual(out.headerHeight, '72px');
   } finally {

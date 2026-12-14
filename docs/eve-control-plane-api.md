@@ -28,7 +28,7 @@ Imports: `@stack-ui/react` (React components and helpers), `@stack-ui/core/state
 | Entry fields still to confirm | **Owner actions.** (1) `href`: `https://boundry.company/ecosystem/` was fetched on 2026-12-02 and has entries `#feltkit`, `#feltdb`, `#appport`, `#appboundry`, `#authboundry` and **no `#eve`**, so the anchor is dangling until an EVE entry is added to `rkendel1/boundry` `content/products.json` (which `PORTFOLIO` mirrors). (2) `mark: 'EV'` and `category: 'Organizational agent'` are **proposals** of this release awaiting the owner's confirmation; only id, name and accent were decided. (3) No logo artwork exists; the Shell shows the text mark | Open |
 | EVE's accent | `brand.json` `products.eve` = the company `brand-accent` (`#0a5ce8` light, `#8ab4ff` dark), checked equal by the token build and a unit test; `--stack-product-accent` inside `[data-stack-product="eve"]` | **New in 0.11.0** (no new colour) |
 | Theme | `THEME_INIT_SCRIPT` in `<head>`; the Shell theme select (`theme: { preference, onChange }`) with `readThemePreference`/`setThemePreference`; attribute `data-stack-theme`, key `stack-ui.theme` | 0.10.0 |
-| Family navigation in other products | Adding `eve` lists EVE under "Other Boundry products" in every product Shell and in every `SiteFooter` once that product upgrades | **New in 0.11.0** (portfolio-wide effect) |
+| Family navigation in other products | Adding `eve` lists EVE under "Other Boundry products" in every product Shell and in every `SiteFooter` once that product upgrades | **New in 0.11.0** (portfolio-wide effect). From 0.13.0 the list appears only where a product passes `otherProducts` (D47) |
 
 ## 2. Page headers, breadcrumbs, contextual navigation
 

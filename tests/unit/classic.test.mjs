@@ -70,5 +70,8 @@ test('the stateless build names no browser storage and has no theme preference',
   const full = load();
   for (const name of Object.keys(StackUI)) assert.ok(name in full, `${name} is in the full build`);
   assert.deepEqual(Object.keys(full).filter((name) => !(name in StackUI)).sort(),
-    ['THEME_INIT_SCRIPT', 'THEME_PREFERENCES', 'THEME_STORAGE_KEY', 'applyThemePreference', 'initThemePreference', 'readThemePreference', 'setThemePreference', 'storeThemePreference']);
+    ['SIDEBAR_STORAGE_KEY', 'THEME_INIT_SCRIPT', 'THEME_PREFERENCES', 'THEME_STORAGE_KEY', 'applyThemePreference', 'initThemePreference',
+      'readSidebarPreference', 'readThemePreference', 'setThemePreference', 'storeSidebarPreference', 'storeThemePreference']);
+  // mountShell still works without the preference functions: it keeps the state for the page only.
+  assert.equal(typeof StackUI.mountShell, 'function');
 });

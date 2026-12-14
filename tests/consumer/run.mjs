@@ -37,6 +37,12 @@ try {
   if (!markup.includes('stack-sparkline') || !markup.includes('$1,234.56')) throw new Error('consumer: sparkline or formatting missing');
   if (!staticHtml.startsWith('<figure class="stack-chart stack-chart--line"')) throw new Error('consumer: html renderer did not produce a chart');
   console.log(`consumer: server render OK (${markup.length} chars, 6 charts); static html renderer OK`);
+  const { shellMarkup, shellApis } = await import(pathToFileURL(join(dir, 'dist/ssr.mjs')).href);
+  for (const part of ['stack-shell__who-role">Organization admin', 'popovertarget="main-account"', 'data-op="interrupt"', 'data-op="pause"', 'data-op="signal"', 'stack-shell--branded'])
+    // HTML attribute names are case-insensitive: React writes popoverTarget, the browser reads popovertarget.
+    if (!shellMarkup.toLowerCase().includes(part.toLowerCase())) throw new Error(`consumer: shell markup is missing ${part}`);
+  if (shellApis.join() !== 'function,function') throw new Error('consumer: mountShell or readSidebarPreference not exported');
+  console.log('consumer: 0.13.0 shell (identity, role, account menu, branding, agent controls) renders from the packed packages');
 } finally {
   if (keep) console.log(`kept ${dir}`); else rmSync(dir, { recursive: true, force: true });
 }

@@ -185,10 +185,28 @@ export interface PaginationProps extends Passthrough {
   nextLabel?: string;
 }
 export type ThemePreference = 'system' | 'light' | 'dark';
+export type IconName = 'home' | 'dashboard' | 'list' | 'folder' | 'box' | 'database' | 'server' | 'globe' | 'chart' | 'activity'
+  | 'users' | 'user' | 'key' | 'shield' | 'settings' | 'bell' | 'search' | 'help' | 'file' | 'layers' | 'bolt' | 'message'
+  | 'calendar' | 'plug' | 'code' | 'check' | 'sign-out' | 'chevron-right' | 'chevron-down' | 'menu' | 'close' | 'sidebar';
+export declare const ICON_NAMES: readonly IconName[];
+export interface IconProps extends Passthrough {
+  name: IconName;
+  /** Gives the icon an accessible name; without it the icon is decorative. */
+  label?: string;
+}
+export declare function Icon(props: IconProps): ReactElement;
+
 export interface ShellNavItem {
   id: string;
   label: ReactNode;
-  href: string;
+  /** A destination's link. A parent (an item with `children`) groups destinations and has no href. */
+  href?: string;
+  /** A named icon, or the product's own SVG. Without one, the collapsed rail shows the label's first letter. */
+  icon?: IconName | ReactNode;
+  /** Nested destinations (one level), disclosed under the item; beside it in the collapsed rail. */
+  children?: ShellNavItem[];
+  /** With onGroupToggle: whether a parent starts open (default: open when it holds the current page). */
+  expanded?: boolean;
   group?: string;
   order?: number;
   current?: boolean;
@@ -201,25 +219,72 @@ export interface ShellNavItem {
   className?: string;
   attrs?: Record<string, string>;
 }
+/** A logo image and its optional dark-theme variant. */
+export interface ShellImage { src: string; srcDark?: string }
+/** The signed-in person, from the product's authenticated session (never constants in UI code). */
+export interface ShellUser {
+  name: string;
+  /** Their role in the current organization, as the product's authorization reports it. Omitted, no role is shown. */
+  role?: string;
+  organization?: string;
+  email?: string;
+  /** Picture URL; without one the avatar shows initials. */
+  avatar?: string;
+  initials?: string;
+}
+export interface ShellAccountItem {
+  id: string;
+  label: ReactNode;
+  /** A link (routed with onNavigate unless `external`) … */
+  href?: string;
+  external?: boolean;
+  /** … or an action, such as signing out. The menu closes first. */
+  onSelect?: (event: unknown) => void;
+  icon?: IconName | ReactNode;
+  danger?: boolean;
+  disabled?: boolean;
+  className?: string;
+  attrs?: Record<string, string>;
+}
 export interface ShellProps extends Passthrough {
-  /** `id` is the product's Boundry portfolio id (e.g. "feltdb"): it sets the product accent, links to boundry.company and lists sibling products by default. */
-  product: { id?: string; name: string; homeHref: string; mark?: string };
+  /**
+   * `id` is the product's Boundry portfolio id (e.g. "feltdb"): it sets the product accent and adds the
+   * "A Boundry product" link at the sidebar foot. An independent application omits it.
+   * `logo` (a wordmark: the name becomes the link's accessible name only, unless `wordmark: false`),
+   * `icon` (a compact square logo, used on narrow screens and when there is no logo) and `accent`
+   * (hex; identity only, never state) brand the shell without forking it.
+   */
+  product: {
+    id?: string; name: string; homeHref: string; mark?: string;
+    logo?: ShellImage & { wordmark?: boolean; height?: number };
+    icon?: ShellImage;
+    accent?: string | { light: string; dark?: string };
+  };
+  /** The signed-in person: avatar, name and role in the bar; email and organization in the account menu. */
+  user?: ShellUser | null;
+  /** Account links and actions (profile, organization settings, sign out). */
+  accountMenu?: ShellAccountItem[];
+  /** The account menu button's accessible name. Default "Account", or "Preferences" with no user. */
+  accountLabel?: string;
+  /** Essential global actions in the bar (e.g. a primary "New" button). Keep it to one or two. */
+  actions?: ReactNode;
   navigation: ShellNavItem[];
   /** Product-owned context control, e.g. Compute's Work/Manage mode. */
   context?: ReactNode;
   /** Product-owned search, where the product supports one. */
   search?: ReactNode;
-  /** Product-owned account or session controls. */
+  /** Product-owned controls shown on the bar beside the account menu (kept for 0.12 adopters; prefer `user` and `accountMenu`). */
   account?: ReactNode;
-  /** Omit for a product drawn in one theme only. */
+  /** The theme control, inside the account menu. Omit for a product drawn in one theme only. */
   theme?: { preference: ThemePreference; onChange?: (preference: ThemePreference) => void } | null;
   activityHref?: string;
   activityLabel?: string;
   activityCurrent?: boolean;
-  /** Defaults to the other Boundry portfolio products when `product.id` is in the portfolio; [] shows none. */
-  otherProducts?: Array<{ id?: string; name: string; href: string }>;
+  /** Other products to link to from the sidebar. None by default (0.13.0, D47): list them only when people need them. */
+  otherProducts?: Array<{ id?: string; name: string; href: string; icon?: IconName | ReactNode }>;
+  /** Default "Other products". */
   otherProductsLabel?: string;
-  /** false hides the "A Boundry product" link and the About Boundry entry. */
+  /** false hides the "A Boundry product" link at the sidebar foot. */
   family?: boolean;
   /**
    * For client-side routing: called with the href of an ordinary left click on
@@ -229,8 +294,9 @@ export interface ShellProps extends Passthrough {
   onNavigate?: (href: string) => void;
   /**
    * Below 768px: `'strip'` (default) keeps the navigation as a horizontal strip
-   * that scrolls on its own; `'menu'` puts it behind a menu button in the bar.
-   * Menu mode needs `onNavigationToggle`; the product owns the open state.
+   * that scrolls on its own; `'menu'` puts it in a drawer behind a menu button in the bar
+   * (modal: the page behind is inert, Tab stays inside, Escape and the scrim close it).
+   * Menu mode needs `onNavigationToggle`; the product owns the open state (useShellState keeps it).
    */
   narrowNavigation?: 'strip' | 'menu';
   /** Menu mode: whether the navigation menu is open. */
@@ -239,14 +305,22 @@ export interface ShellProps extends Passthrough {
   onNavigationToggle?: (open: boolean) => void;
   /** Menu mode: the menu button's accessible name. Default "Menu". */
   menuLabel?: string;
+  /** Menu mode: the drawer's close button's accessible name. Default "Close menu". */
+  closeMenuLabel?: string;
   /**
    * 768px and wider: the sidebar can be hidden with a button in the bar. Give `onSidebarToggle` to
    * offer it; the product owns the state (and may remember it). Hidden, the page takes the whole width.
    */
   sidebarCollapsed?: boolean;
   onSidebarToggle?: (collapsed: boolean) => void;
-  /** Names the toggle: "Hide <label>" / "Show <label>". Default "sidebar". */
+  /** `'rail'` (default, 0.13.0): collapsed to icons, every destination still one click away. `'hide'`: off screen (0.10.0). */
+  sidebarCollapse?: 'rail' | 'hide';
+  /** Names the toggle: "Collapse/Expand <label>" (rail) or "Hide/Show <label>". Default "sidebar". */
   sidebarLabel?: string;
+  /** Which parents are open, by item id; the product owns it with onGroupToggle (useShellState keeps it). */
+  expandedGroups?: Record<string, boolean>;
+  /** Makes parents disclosure buttons. Without it, nested destinations are always shown. */
+  onGroupToggle?: (id: string, expanded: boolean) => void;
   /** Id of the main landmark; the skip link targets it. Default `stack-main`. */
   mainId?: string;
   mainAttrs?: Record<string, string>;
@@ -275,6 +349,25 @@ export declare function setThemePreference(preference: string, scope?: StorageSc
 
 /** Moves focus to the shell's main landmark (by id) after a route change. */
 export declare function focusMain(id?: string, doc?: Document): void;
+
+/** The Shell props useShellState keeps: drawer, rail (remembered) and expanded groups. */
+export interface ShellState {
+  narrowNavigation: 'menu';
+  navigationOpen: boolean;
+  onNavigationToggle: (open: boolean) => void;
+  sidebarCollapsed: boolean;
+  onSidebarToggle: (collapsed: boolean) => void;
+  expandedGroups: Record<string, boolean>;
+  onGroupToggle: (id: string, expanded: boolean) => void;
+}
+/** Keeps the Shell's interface state for a product that does not want to: `<Shell {...useShellState()} … />`. */
+export declare function useShellState(options?: { remember?: boolean; defaultSidebarCollapsed?: boolean }): ShellState;
+/** Framework-free: renders Shell into `container` and keeps its interface state. */
+export declare function mountShell(container: Element, props: Omit<ShellProps, 'children'> & { children?: Node; defaultSidebarCollapsed?: boolean },
+  options?: { remember?: boolean; doc?: Document }): { update(props: Omit<ShellProps, 'children'> & { children?: Node }): void; destroy(): void };
+export declare const SIDEBAR_STORAGE_KEY: string;
+export declare function readSidebarPreference(scope?: StorageScope): boolean | null;
+export declare function storeSidebarPreference(collapsed: boolean, scope?: StorageScope): boolean;
 export declare function StatusIndicator(props: StatusIndicatorProps): ReactElement;
 export declare function VerificationBadge(props: VerificationBadgeProps): ReactElement;
 export declare function FreshnessLabel(props: FreshnessLabelProps): ReactElement;

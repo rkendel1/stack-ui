@@ -10,3 +10,8 @@ export declare function storeThemePreference(preference: ThemePreference, scope?
 export declare function applyThemePreference(preference: ThemePreference, root?: Element): void;
 export declare function initThemePreference(scope?: StorageScope, root?: Element): ThemePreference;
 export declare function setThemePreference(preference: string, scope?: StorageScope, root?: Element): ThemePreference;
+/** Where the sidebar preference is stored ('stack-ui.sidebar'). */
+export declare const SIDEBAR_STORAGE_KEY: string;
+/** `true` when the person keeps the sidebar collapsed, `false` expanded, `null` when unknown. */
+export declare function readSidebarPreference(scope?: StorageScope): boolean | null;
+export declare function storeSidebarPreference(collapsed: boolean, scope?: StorageScope): boolean;

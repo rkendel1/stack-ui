@@ -573,3 +573,30 @@ Status of each entry: **Decided** (recommended, PR1 asks for approval),
 - **`--source` false positive on the shared Dialog:** `<Dialog role="alertdialog">` (Dialog's own prop) was
   reported as `local-dialog`. Role attributes inside a `Dialog` or `ConfirmAction` opening tag are no longer
   reported; the same role on a product's own element still is (unit test fails without the fix).
+
+### D47 — The shell's portfolio coupling is one link; the product list is opt-in — Decided (owner direction, 2026-12-14; 0.13.0)
+- **Supersedes part of D27.** A portfolio product's shell still links to boundry.company with "A Boundry
+  product" (conformance requires it, contract §10), but the link sits at the foot of the sidebar instead of the
+  bar, and the "Other Boundry products" list is no longer added by default. A product that wants a product
+  switcher passes `otherProducts`.
+- **Why:** the owner's modernization brief asked for no product or internal names in navigation unless needed,
+  and for a header that carries only identity, branding, account and global actions. Every product listing
+  every sibling in its primary navigation put six or more foreign destinations next to the product's own.
+- **Effect:** visible in every portfolio product that upgrades; no conformance change. `SiteFooter` on marketing
+  sites still lists the family (brand.md §7).
+
+### D48 — Shell 0.13.0: identity, account menu, icon rail, nested navigation, drawer, Icon — Decided (owner direction, 2026-12-14; 0.13.0)
+- **Decision:** the Shell takes `user` (from the product's authenticated session; nothing is invented), an
+  `accountMenu` in a native `popover` that also holds the theme control, branding (`product.logo`, `icon`,
+  light/dark variants, hex `accent`), `actions`, nested navigation with disclosure, an icon rail as the default
+  collapsed sidebar (`sidebarCollapse: 'hide'` keeps the old behaviour), and a modal drawer for
+  `narrowNavigation: 'menu'`. `Icon` is a new component with 32 named icons.
+- **State stays with the product** (D37, D40). `useShellState()` and `mountShell()` are optional helpers that
+  hold it. The collapsed preference is stored through `theme.js` (`stack-ui.sidebar`), so `theme.js` remains the
+  only storage module, and the stateless classic build has no persistence.
+- **Native platform first:** the popover API gives Escape, light dismiss and focus return without script; the
+  drawer sets `inert` on the header and `<main>` while open. No bottom navigation: no product has shown a need.
+- **Exception to the two-products rule (contract §9) for `Icon`, by the owner's direction:** the shell rail and
+  account menu need icons in every product, and products should not each draw their own. Revisit if products
+  need icons outside this set.
+- **Minor (0.13.0)** with the visible changes listed in [shell-0.13-migration.md](shell-0.13-migration.md) §2.

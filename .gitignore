@@ -6,3 +6,4 @@ release/
 examples/charts/dist/
 .env.local
 .env*.local
+examples/app/dist/

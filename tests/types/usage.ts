@@ -117,3 +117,22 @@ export const eveId: PortfolioId = 'eve';
 export const eveEntry = portfolioProduct(eveId);
 export const eveShell = Shell({ product: { id: 'eve', name: 'EVE', homeHref: '/' }, navigation: [], theme: { preference: 'system' } });
 export const eveCall = StatusIndicator({ field: 'orgeve.invocation.status', value: 'conflict' });
+
+// 0.13.0: the shell's identity, account menu, branding, nesting and state hook.
+import { Icon, ICON_NAMES, useShellState, mountShell, readSidebarPreference } from '@stack-ui/react';
+import { createElement as h } from 'react';
+export function ModernShell() {
+  const state = useShellState({ remember: true });
+  const remembered: boolean | null = readSidebarPreference();
+  const names: readonly string[] = ICON_NAMES;
+  return h(Shell, {
+    ...state,
+    product: { name: 'Workspace', homeHref: '/', logo: { src: '/l.svg', srcDark: '/d.svg' }, icon: { src: '/i.svg' }, accent: { light: '#6d28d9', dark: '#c4a1ff' } },
+    user: { name: 'Ada Park', role: 'Admin', organization: 'Org', email: 'a@example.org' },
+    accountMenu: [{ id: 'p', label: 'Profile', href: '/p', icon: 'user' }, { id: 's', label: 'Sign out', onSelect: () => {} }],
+    actions: h(Icon, { name: 'bolt', label: String(remembered) + names.length }),
+    navigation: [{ id: 'g', label: 'Group', icon: 'folder', children: [{ id: 'c', label: 'Child', href: '/c' }] }],
+    sidebarCollapse: 'rail',
+  });
+}
+export const mountedShell = (el: Element) => mountShell(el, { product: { name: 'X', homeHref: '/' }, navigation: [] }, { remember: false });

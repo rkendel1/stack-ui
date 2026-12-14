@@ -31,11 +31,15 @@ test('the collapse toggle exists only when the product owns the state, and says 
   const open = Shell({ product, family: false, navigation: [], mainId: 'm', onSidebarToggle: (v) => seen.push(v) });
   const button = find(open, cls('stack-shell__sidebar-button'))[0];
   assert.equal(button.a['aria-expanded'], 'true');
-  assert.equal(button.a['aria-label'], 'Hide sidebar');
+  // Collapsing is to an icon rail by default (0.13.0, D48): the label says so.
+  assert.equal(button.a['aria-label'], 'Collapse sidebar');
+  assert.ok(open.a.class.includes('stack-shell--rail'));
   assert.equal(button.a['aria-controls'], 'm-nav');
   assert.equal(find(open, (n) => n.t === 'nav' && n.a.id === 'm-nav').length, 1);
   button.on.click();
-  const closed = Shell({ product, family: false, navigation: [], mainId: 'm', sidebarCollapsed: true, sidebarLabel: 'competitors', onSidebarToggle: (v) => seen.push(v) });
+  // `sidebarCollapse: 'hide'` keeps the 0.10.0 behaviour: the sidebar leaves the screen.
+  const closed = Shell({ product, family: false, navigation: [], mainId: 'm', sidebarCollapsed: true, sidebarCollapse: 'hide', sidebarLabel: 'competitors', onSidebarToggle: (v) => seen.push(v) });
+  assert.ok(!closed.a.class.includes('stack-shell--rail'));
   assert.ok(closed.a.class.includes('stack-shell--collapsed'));
   const again = find(closed, cls('stack-shell__sidebar-button'))[0];
   assert.equal(again.a['aria-expanded'], 'false');

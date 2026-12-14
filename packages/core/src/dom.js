@@ -3,8 +3,9 @@
 // or evaluates code. The built bundle must not even name those APIs, because
 // Compute scans its served script for them literally (scripts/check-boundary.mjs).
 
-import { Button, COMPONENTS, ConfirmAction, Dialog, ErrorPanel, Form, Select, TextField, isTree } from './view.js';
+import { Button, COMPONENTS, ConfirmAction, Dialog, ErrorPanel, Form, Select, Shell, TextField, isTree } from './view.js';
 import { CHARTS } from './charts.js';
+import { readSidebarPreference, storeSidebarPreference } from './theme.js';
 
 /// Render a view tree (or string, number, array, Node) to a DOM Node.
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -83,6 +84,58 @@ export function mountChart(container, chart, props, doc) {
   return {
     update(next) { current = next || {}; draw(); },
     destroy() { if (observer) observer.disconnect(); container.replaceChildren(); },
+  };
+}
+
+// ---- The shell with its state kept (0.13.0) ----------------------------------
+
+/// Renders Shell into `container` and keeps the state the Shell leaves to its
+/// product: the narrow drawer's open state, the wide sidebar's collapsed state
+/// (remembered across visits with the sidebar preference in theme.js, unless
+/// `options.remember` is false or the page uses the stateless build), and which
+/// navigation groups are expanded. The drawer closes when the screen becomes
+/// wide. Props the product passes for any of these win, so it can still own
+/// one of them. Returns { update(nextProps), destroy() }.
+///   const shell = StackUI.mountShell(el, { product, navigation, user, theme, children });
+export function mountShell(container, props, options) {
+  const d = (options && options.doc) || container.ownerDocument || document;
+  const view = d.defaultView;
+  const remember = !(options && options.remember === false) && typeof readSidebarPreference === 'function';
+  const stored = remember ? readSidebarPreference(view) : null;
+  const state = { open: false, collapsed: stored === null ? Boolean(props && props.defaultSidebarCollapsed) : stored, groups: {} };
+  let current = props || {};
+  let alive = true;
+  const render = () => {
+    if (!alive) return;
+    // A rebuild replaces every element: keep focus on the same control (by id).
+    const active = d.activeElement;
+    const focusId = active && active !== d.body && container.contains(active) ? active.id : null;
+    container.replaceChildren(toDom(Shell({
+      narrowNavigation: 'menu',
+      navigationOpen: state.open,
+      onNavigationToggle: (open) => { state.open = Boolean(open); render(); },
+      sidebarCollapsed: state.collapsed,
+      onSidebarToggle: (collapsed) => {
+        state.collapsed = Boolean(collapsed);
+        if (remember && typeof storeSidebarPreference === 'function') storeSidebarPreference(state.collapsed, view);
+        render();
+      },
+      expandedGroups: state.groups,
+      onGroupToggle: (id, expanded) => { state.groups = { ...state.groups, [id]: Boolean(expanded) }; render(); },
+      ...current,
+    }), d));
+    if (focusId) {
+      const again = d.getElementById(focusId);
+      if (again && typeof again.focus === 'function') again.focus();
+    }
+  };
+  const wide = view && typeof view.matchMedia === 'function' ? view.matchMedia('(min-width: 768px)') : null;
+  const onWide = () => { if (wide.matches && state.open) { state.open = false; render(); } };
+  if (wide) wide.addEventListener('change', onWide);
+  render();
+  return {
+    update(next) { current = next || {}; render(); },
+    destroy() { alive = false; if (wide) wide.removeEventListener('change', onWide); container.replaceChildren(); },
   };
 }
 
