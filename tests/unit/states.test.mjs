@@ -101,7 +101,7 @@ const SOURCE = {
   'appboundry.health.ready': ['true', 'false'],
   'appboundry.health.check': ['available', 'degraded', 'unavailable'],
   // appboundry: apps/cloud-portal/src/application-status.ts, hosting-store.ts, lifecycle-owner.ts, access-api.ts, hosting-api.ts (0.14.0)
-  'appboundry.application.state': ['not_deployed', 'deploying', 'updating', 'restarting', 'running', 'stopped', 'failed', 'suspended', 'retired'],
+  'appboundry.application.state': ['not_deployed', 'deploying', 'updating', 'restarting', 'running', 'stopping', 'stopped', 'failed', 'suspended', 'retired'],
   'appboundry.application.health': ['healthy', 'degraded', 'unhealthy', 'unknown'],
   'appboundry.deployment.state': ['Requested', 'Starting', 'Running', 'Failed', 'Stopped', 'Superseded'],
   'appboundry.lifecycle.outcome': ['requested', 'accepted', 'attempted', 'pending', 'completed', 'failed', 'refused', 'superseded'],

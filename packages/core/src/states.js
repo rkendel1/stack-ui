@@ -195,7 +195,7 @@ const CONDITION = {
   // from what was asked for). Transitions are progress; `failed` means nothing runs (a failed update with the
   // previous version still serving stays `running`, with an attention item).
   'appboundry.application.state': {
-    not_deployed: [N, 'Not deployed'], deploying: [G, 'Deploying'], updating: [G, 'Updating'], restarting: [G, 'Restarting'],
+    not_deployed: [N, 'Not deployed'], deploying: [G, 'Deploying'], updating: [G, 'Updating'], restarting: [G, 'Restarting'], stopping: [G, 'Stopping'],
     running: [P, 'Running'], stopped: [N, 'Stopped'], failed: [C, 'Failed'], suspended: [A, 'Suspended'], retired: [N, 'Retired'],
   },
   // appboundry: application-status.ts `ApplicationHealth`, only while running: the readiness its host reported and
