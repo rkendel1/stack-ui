@@ -189,6 +189,51 @@ const CONDITION = {
   'appboundry.health.ready': { true: [P, 'Ready'], false: [C, 'Not ready'] },
   // appboundry: apps/cloud-portal/src/read-model.ts `PortalHealthCheck.status`
   'appboundry.health.check': { available: P, degraded: A, unavailable: C },
+  // ---- AppBoundry hosted applications (0.14.0, D49) ----
+  // appboundry: apps/cloud-portal/src/application-status.ts `ApplicationState`: the one state the portal shows
+  // for an organization's hosted application, derived from its principal and its deployments' records (never
+  // from what was asked for). Transitions are progress; `failed` means nothing runs (a failed update with the
+  // previous version still serving stays `running`, with an attention item).
+  'appboundry.application.state': {
+    not_deployed: [N, 'Not deployed'], deploying: [G, 'Deploying'], updating: [G, 'Updating'], restarting: [G, 'Restarting'], stopping: [G, 'Stopping'],
+    running: [P, 'Running'], stopped: [N, 'Stopped'], failed: [C, 'Failed'], suspended: [A, 'Suspended'], retired: [N, 'Retired'],
+  },
+  // appboundry: application-status.ts `ApplicationHealth`, only while running: the readiness its host reported and
+  // the route probe. `unknown` is no report yet, never assumed healthy.
+  'appboundry.application.health': {
+    healthy: [P, 'Healthy'], degraded: [A, 'Degraded'], unhealthy: [C, 'Unhealthy'], unknown: [U, 'Not reported'],
+  },
+  // appboundry: apps/cloud-portal/src/hosting-store.ts `DeploymentState`, one deployment record. `Superseded` is a
+  // deployment a newer one replaced (not a fault); `Requested` waits for a host.
+  'appboundry.deployment.state': {
+    Requested: [G, 'Queued'], Starting: [G, 'Starting'], Running: [P, 'Running'], Failed: [C, 'Failed'],
+    Stopped: [N, 'Stopped'], Superseded: [N, 'Replaced'],
+  },
+  // appboundry: apps/cloud-portal/src/lifecycle-owner.ts history `outcome` (lifecycle-evidence.ts `EvidenceOutcome`,
+  // plus `superseded` in the holder's view): whether a recorded lifecycle step took effect.
+  'appboundry.lifecycle.outcome': {
+    requested: [G, 'Requested'], accepted: [G, 'Accepted'], attempted: [G, 'Attempted'], pending: [G, 'Pending'],
+    completed: [P, 'Completed'], failed: [C, 'Failed'], refused: [C, 'Refused'], superseded: [N, 'Superseded'],
+  },
+  // appboundry: lifecycle-owner.ts deployment `runtime.state`: what a host confirmed about the instance.
+  // `unknown` is an ended deployment whose host has not confirmed the instance is gone.
+  'appboundry.runtime.state': {
+    running: [P, 'Running'], replaced: [N, 'Replaced'], ended: [N, 'Ended'], not_running: [N, 'Not running'], unknown: [U, 'Unconfirmed'],
+  },
+  // appboundry: access-api.ts access view `state`: who may open the application. Only a suspension needs attention.
+  'appboundry.access.state': {
+    organization: [N, 'Organization only'], shared: [N, 'Shared'], public: [N, 'Public'], suspended: [A, 'Access suspended'],
+  },
+  // appboundry: hosting-api.ts `stagesOf` stage states (diagnostic detail of one hosted application).
+  'appboundry.hosting.stage': {
+    done: [P, 'Done'], healthy: [P, 'Healthy'], not_applicable: [N, 'Not applicable'], none: [N, 'None'], no: [N, 'No'],
+    retired: [N, 'Retired'], missing: [A, 'Missing'], unowned: [A, 'Unowned'], closed: [A, 'Closed'], unrecorded: [A, 'Unrecorded'],
+    unconfigured: [A, 'Unconfigured'], suspended: [A, 'Suspended'], assigned: [A, 'Assigned'], applied: [A, 'Applied'],
+    revoked: [C, 'Revoked'], refused: [C, 'Refused'], failed: [C, 'Failed'],
+  },
+  // appboundry: hosting-store.ts `NetworkGrantRecord` against what the running artifact declares. A destination
+  // declared and `not_granted` cannot be reached until the hosting operator grants it.
+  'appboundry.network.grant': { granted: [P, 'Allowed'], not_granted: [A, 'Not allowed yet'], revoked: [N, 'Revoked'] },
   // ---- Organizational EVE (rkendel1/org-agent, product id `eve`; 0.11.0, D41) ----
   // org-agent: feltkit/app.ts invocations `status`. `conflict` is the application refusing a
   // conditional write because the record changed: nothing was changed, so it needs a person

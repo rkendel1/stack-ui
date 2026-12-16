@@ -100,6 +100,15 @@ const SOURCE = {
   // appboundry: apps/cloud-portal/src/read-model.ts health
   'appboundry.health.ready': ['true', 'false'],
   'appboundry.health.check': ['available', 'degraded', 'unavailable'],
+  // appboundry: apps/cloud-portal/src/application-status.ts, hosting-store.ts, lifecycle-owner.ts, access-api.ts, hosting-api.ts (0.14.0)
+  'appboundry.application.state': ['not_deployed', 'deploying', 'updating', 'restarting', 'running', 'stopping', 'stopped', 'failed', 'suspended', 'retired'],
+  'appboundry.application.health': ['healthy', 'degraded', 'unhealthy', 'unknown'],
+  'appboundry.deployment.state': ['Requested', 'Starting', 'Running', 'Failed', 'Stopped', 'Superseded'],
+  'appboundry.lifecycle.outcome': ['requested', 'accepted', 'attempted', 'pending', 'completed', 'failed', 'refused', 'superseded'],
+  'appboundry.runtime.state': ['running', 'replaced', 'ended', 'not_running', 'unknown'],
+  'appboundry.access.state': ['organization', 'shared', 'public', 'suspended'],
+  'appboundry.hosting.stage': ['done', 'healthy', 'not_applicable', 'none', 'no', 'retired', 'missing', 'unowned', 'closed', 'unrecorded', 'unconfigured', 'suspended', 'assigned', 'applied', 'revoked', 'refused', 'failed'],
+  'appboundry.network.grant': ['granted', 'not_granted', 'revoked'],
   // org-agent (main at 6fad81f): feltkit/app.ts invocations, approvals, connections, grants, runs,
   // decisions and provider Health; feltkit/apps.ts capabilityView; feltkit/_knowledge.ts LIFECYCLE;
   // feltkit/_memory.ts STATUSES.
