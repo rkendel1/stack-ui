@@ -340,6 +340,13 @@ fields, not with `VerificationBadge`.
 | Provider compatibility `appboundry.provider.compatible` (`appboundry:apps/cloud-portal/src/read-model.ts:113`) | true | — | false ("Incompatible") | — | — | — |
 | Provider eligibility `appboundry.provider.eligibility` (`appboundry:apps/cloud-portal/src/authority.ts:152`) | ELIGIBLE | — | — | — | INELIGIBLE | — |
 | Portal health `appboundry.health.ready`, `appboundry.health.check` (`appboundry:apps/cloud-portal/src/read-model.ts:28-33`) | true; available | — | degraded | false ("Not ready"); unavailable | — | — |
+| Hosted application `appboundry.application.state` (`appboundry:apps/cloud-portal/src/application-status.ts`) | running | deploying, updating, restarting | suspended | failed | not_deployed, stopped, retired | — |
+| Hosted application health `appboundry.application.health` (same) | healthy | — | degraded | unhealthy | — | unknown ("Not reported") |
+| Deployment record `appboundry.deployment.state` (`appboundry:apps/cloud-portal/src/hosting-store.ts` `DeploymentState`) | Running | Requested ("Queued"), Starting | — | Failed | Stopped, Superseded ("Replaced") | — |
+| Lifecycle step outcome `appboundry.lifecycle.outcome` (`appboundry:apps/cloud-portal/src/lifecycle-owner.ts`) | completed | requested, accepted, attempted, pending | — | failed, refused | superseded | — |
+| Runtime report `appboundry.runtime.state` (same) | running | — | — | — | replaced, ended, not_running | unknown ("Unconfirmed") |
+| Application access `appboundry.access.state` (`appboundry:apps/cloud-portal/src/access-api.ts`) | — | — | suspended | — | organization, shared, public | — |
+| Hosting stage `appboundry.hosting.stage` (`appboundry:apps/cloud-portal/src/hosting-api.ts` `stagesOf`) | done, healthy | — | missing, unowned, closed, unrecorded, unconfigured, suspended, assigned, applied | revoked, refused, failed | not_applicable, none, no, retired | — |
 | Implementation `appboundry.implementation.verification` | → Verification: verified = verified; stale = not_verified (the contract changed since). Checks: source verified, capability covered by source, contract fingerprint matches. Revoked has no verification | | | | | |
 | Contract attestation `appboundry.attestation.status` (`appboundry:packages/core/src/contract-attestation.ts:30`) | → Verification: verified = verified; CONTRACT_MISMATCH, IDENTITY_MISMATCH = verification_failed (the failed check is named by the value) | | | | | |
 | Conformance report `appboundry.conformance.status` (`appboundry:packages/core/src/application-conformance.ts:57`) | → Verification: CONFORMING = verified (checks = report checks, PASS → passed, FAIL → failed); NON_CONFORMING = verification_failed | | | | | |

@@ -600,3 +600,26 @@ Status of each entry: **Decided** (recommended, PR1 asks for approval),
   account menu need icons in every product, and products should not each draw their own. Revisit if products
   need icons outside this set.
 - **Minor (0.13.0)** with the visible changes listed in [shell-0.13-migration.md](shell-0.13-migration.md) §2.
+
+### D49 — AppBoundry's hosted-application states are foundation mappings — Decided (0.14.0)
+
+The AppBoundry cloud portal now centres the organization's hosted application. It shows one state and one health per
+application, derived by `apps/cloud-portal/src/application-status.ts` from the hosting records, and the deployment records
+behind them. Until now it rendered those, the holder's lifecycle outcomes and runtime reports, access states and hosting
+stages with a local tone map. That was registered as the exception `appboundry-tone-without-field`, retired by "stack-ui
+adds fields for these states".
+
+0.14.0 adds the fields:
+
+- `appboundry.application.state`
+- `appboundry.application.health`
+- `appboundry.deployment.state`
+- `appboundry.lifecycle.outcome`
+- `appboundry.runtime.state`
+- `appboundry.access.state`
+- `appboundry.hosting.stage`
+
+Each value is mapped from the source type it comes from. Lifecycle (state) and health stay two fields, because a running
+application can be unhealthy. A failed update while the previous version serves is `running` plus an attention item in the
+product, not `failed`. `unknown` health is "Not reported", never positive. A minor release: new mappings only.
+
