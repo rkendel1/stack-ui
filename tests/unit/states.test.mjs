@@ -108,6 +108,7 @@ const SOURCE = {
   'appboundry.runtime.state': ['running', 'replaced', 'ended', 'not_running', 'unknown'],
   'appboundry.access.state': ['organization', 'shared', 'public', 'suspended'],
   'appboundry.hosting.stage': ['done', 'healthy', 'not_applicable', 'none', 'no', 'retired', 'missing', 'unowned', 'closed', 'unrecorded', 'unconfigured', 'suspended', 'assigned', 'applied', 'revoked', 'refused', 'failed'],
+  'appboundry.network.grant': ['granted', 'not_granted', 'revoked'],
   // org-agent (main at 6fad81f): feltkit/app.ts invocations, approvals, connections, grants, runs,
   // decisions and provider Health; feltkit/apps.ts capabilityView; feltkit/_knowledge.ts LIFECYCLE;
   // feltkit/_memory.ts STATUSES.

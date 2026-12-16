@@ -231,6 +231,9 @@ const CONDITION = {
     unconfigured: [A, 'Unconfigured'], suspended: [A, 'Suspended'], assigned: [A, 'Assigned'], applied: [A, 'Applied'],
     revoked: [C, 'Revoked'], refused: [C, 'Refused'], failed: [C, 'Failed'],
   },
+  // appboundry: hosting-store.ts `NetworkGrantRecord` against what the running artifact declares. A destination
+  // declared and `not_granted` cannot be reached until the hosting operator grants it.
+  'appboundry.network.grant': { granted: [P, 'Allowed'], not_granted: [A, 'Not allowed yet'], revoked: [N, 'Revoked'] },
   // ---- Organizational EVE (rkendel1/org-agent, product id `eve`; 0.11.0, D41) ----
   // org-agent: feltkit/app.ts invocations `status`. `conflict` is the application refusing a
   // conditional write because the record changed: nothing was changed, so it needs a person

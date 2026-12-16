@@ -347,6 +347,7 @@ fields, not with `VerificationBadge`.
 | Runtime report `appboundry.runtime.state` (same) | running | — | — | — | replaced, ended, not_running | unknown ("Unconfirmed") |
 | Application access `appboundry.access.state` (`appboundry:apps/cloud-portal/src/access-api.ts`) | — | — | suspended | — | organization, shared, public | — |
 | Hosting stage `appboundry.hosting.stage` (`appboundry:apps/cloud-portal/src/hosting-api.ts` `stagesOf`) | done, healthy | — | missing, unowned, closed, unrecorded, unconfigured, suspended, assigned, applied | revoked, refused, failed | not_applicable, none, no, retired | — |
+| Outbound grant `appboundry.network.grant` (`appboundry:apps/cloud-portal/src/hosting-store.ts`) | granted | — | not_granted | — | revoked | — |
 | Implementation `appboundry.implementation.verification` | → Verification: verified = verified; stale = not_verified (the contract changed since). Checks: source verified, capability covered by source, contract fingerprint matches. Revoked has no verification | | | | | |
 | Contract attestation `appboundry.attestation.status` (`appboundry:packages/core/src/contract-attestation.ts:30`) | → Verification: verified = verified; CONTRACT_MISMATCH, IDENTITY_MISMATCH = verification_failed (the failed check is named by the value) | | | | | |
 | Conformance report `appboundry.conformance.status` (`appboundry:packages/core/src/application-conformance.ts:57`) | → Verification: CONFORMING = verified (checks = report checks, PASS → passed, FAIL → failed); NON_CONFORMING = verification_failed | | | | | |

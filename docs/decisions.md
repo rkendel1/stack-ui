@@ -618,8 +618,9 @@ adds fields for these states".
 - `appboundry.runtime.state`
 - `appboundry.access.state`
 - `appboundry.hosting.stage`
+- `appboundry.network.grant`
 
 Each value is mapped from the source type it comes from. Lifecycle (state) and health stay two fields, because a running
 application can be unhealthy. A failed update while the previous version serves is `running` plus an attention item in the
-product, not `failed`. `unknown` health is "Not reported", never positive. A minor release: new mappings only.
+product, not `failed`. `unknown` health is "Not reported", never positive. A stop asked for and not yet confirmed by the host is `stopping` (progress): the application still serves. A minor release: new mappings only.
 
